@@ -1,4 +1,4 @@
-import { AXES, type Category, type Spot, type TimeOfDay, type Vibe } from './types';
+import { AXES, type Axis, type Category, type Spot, type TimeOfDay, type Vibe } from './types';
 
 // Every entry is one exact place you can stand at, never a whole town or island.
 // Engagement numbers, ratings and first explorers are SAMPLE data for the prototype
@@ -84,6 +84,16 @@ export const DISTANCES = [
 export type DistanceId = (typeof DISTANCES)[number]['id'];
 
 export const CATEGORY_LABEL: Record<Category, string> = { view: 'views', beach: 'beaches', nature: 'nature', city: 'city' };
+
+/** Name of each vibe axis in the taste bars and the vibe chips. */
+export const AXIS_LABEL: Record<Axis, string> = {
+  sea: 'sea', nature: 'nature', city: 'city', view: 'big views', sunset: 'sunsets', calm: 'quiet', adventure: 'adventure', romantic: 'romantic',
+};
+
+/** Adjective for each axis in the "why we picked this" line. */
+export const AXIS_ADJ: Record<Axis, string> = {
+  sea: 'seaside', nature: 'wild', city: 'city', view: 'high-up', sunset: 'sunset', calm: 'quiet', adventure: 'adventurous', romantic: 'romantic',
+};
 
 /** Simulated GPS fixes for the in-app camera (the prototype has no real location). */
 export const GPS_FIXES = [
