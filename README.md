@@ -1,38 +1,24 @@
-# Top Spot
+# top spot
 
-> Swipe through beautiful spots from all over Greece. Top Spot learns your taste from every swipe and keeps showing you the places you'll actually love.
+A mobile app for discovering exact spots in Greece (a chapel, a viewpoint, a cove) by swiping through full-screen photos. Every swipe updates a taste profile, and a content-based recommender re-ranks the next cards. Spots can only be added with the in-app camera while standing at them, and star ratings can only be given on site.
 
-Top Spot is an **interactive mockup** of a mobile app with a recommender system, built as a university assignment (AUEB). It looks and behaves like a real app but has no backend. All data is mock, and the recommender runs for real in the browser.
+University assignment (AUEB): interactive mockup with a recommender system. Work in progress on branch `feat/pwa-app`; see `docs/HANDOFF.md`.
 
-## How it works
+## Run it
 
-- **Swipe right → Like**, **swipe left → Nope**, **swipe up → Must** ("I must go here").
-- Every spot and every user is described by 8 vibe axes: sea, nature, city, view, sunset, calm, adventure, romantic.
-- Each swipe updates your taste vector, and the deck is re-ranked straight away.
+```bash
+npm install
+npm run dev
+```
+
+Open the local URL on your phone (same Wi-Fi) or in a desktop browser. On a phone, "Add to Home Screen" installs it as an app.
 
 ## Where the ML is
 
-- **Content-based recommender:** Rocchio-style taste updates and centered cosine similarity between your taste and each spot.
-- **Context:** a distance filter from your home city, plus seasonal re-ranking.
-- **Exploration:** 1 in 10 cards comes from outside your usual taste, so the feed doesn't become a bubble.
-- **Visible on the Spot details screen:** match % and a "why we picked this" line.
+- `src/lib/recommender.ts` (in progress): taste vector over 8 vibe axes, centered-cosine match, learning from like / nope / must / stamps / stars, deck ranking with season, freshness, proximity and an exploration card every 10 swipes.
+- `src/lib/leaderboard.ts` (in progress): Bayesian average of on-site star ratings.
 
-The full spec is in [`docs/core.md`](docs/core.md).
+## Design
 
-## Tech
-
-Vite · React · TypeScript · Tailwind CSS · Framer Motion · React Router · Vitest
-
-## Run locally
-
-```bash
-npm install && npm run dev
-```
-
-## Live demo
-
-_Coming soon._
-
-## Screenshots
-
-_Coming soon._
+- Prototype: `docs/prototype/`
+- Design system: `docs/design-system/`

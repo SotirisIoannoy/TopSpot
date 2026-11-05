@@ -1,5 +1,7 @@
 # Top Spot — Core Spec (v0.1, mockup)
 
+> **Note:** this is the first spec and is out of date in places (palette, logo, card layout, upload flow, ratings, map). Where it disagrees with `docs/HANDOFF.md` or `docs/prototype/`, those win.
+
 > **One-liner:** Swipe through beautiful spots from all over Greece. Top Spot learns your taste from every swipe and keeps showing you the places you'll actually love.
 
 This document defines the **core** of the app: the data model, the recommender, the context rules and the screens of the first interactive mockup. It is the contract the code follows. Anything not listed here is out of scope for v0.1.
