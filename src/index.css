@@ -1,4 +1,5 @@
 @import './styles/tokens.css';
+@import './styles/components.css';
 
 @tailwind base;
 @tailwind components;
@@ -56,19 +57,9 @@ button {
   user-select: none;
 }
 
-/* Spinner-free number inputs etc. are not used; keep scroll areas smooth on iOS. */
+/* Keep scroll areas smooth on iOS. */
 .scroll {
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
   overscroll-behavior: contain;
-}
-
-@keyframes ts-drift { from { transform: scale(1.05) translateX(-8px); } to { transform: scale(1.1) translateX(8px); } }
-@keyframes ts-search { 0%, 100% { opacity: 1; } 50% { opacity: 0.45; } }
-.ts-drift { animation: ts-drift 9s ease-in-out infinite alternate; }
-.ts-searching { animation: ts-search 1.2s ease-in-out infinite; }
-
-@media (prefers-reduced-motion: reduce) {
-  .ts-drift, .ts-searching { animation: none !important; }
-  *, *::before, *::after { transition-duration: 1ms !important; animation-duration: 1ms !important; }
 }

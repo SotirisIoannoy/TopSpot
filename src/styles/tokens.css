@@ -46,3 +46,17 @@
   --shadow-card: 0 18px 40px rgba(0, 0, 0, 0.6);
   color-scheme: dark;
 }
+
+:root {
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --radius-field: 12px;
+  --radius-card: 24px;
+  --radius-pill: 999px;
+  --font-sans: 'Commissioner', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --font-logo: 'Outfit', 'Commissioner', system-ui, sans-serif;
+}

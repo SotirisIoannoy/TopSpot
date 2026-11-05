@@ -1,0 +1,75 @@
+/* top spot components, from docs/design-system/bundle.css. Every value comes from tokens.css. */
+
+/* Top Spot components. Every value comes from tokens.css. Minimal shapes, playful motion. */
+.ts-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:46px;padding:0 22px;border-radius:var(--radius-pill);border:1px solid transparent;font-family:var(--font-sans);font-size:15px;line-height:20px;font-weight:600;letter-spacing:-.01em;cursor:pointer;white-space:nowrap;background:transparent;color:var(--ink);transition:transform .35s cubic-bezier(.34,1.56,.64,1),background-color .15s ease,border-color .15s ease,opacity .15s ease}
+.ts-btn:active{transform:scale(.94);transition-duration:.08s}
+.ts-btn:focus-visible,.ts-act:focus-visible,.ts-chip:focus-visible{outline:2px solid var(--accent-ink);outline-offset:3px}
+.ts-btn-sm{height:34px;padding:0 14px;font-size:14px}
+.ts-btn-block{width:100%}
+.ts-btn-primary{background:var(--primary);color:var(--on-primary)}
+.ts-btn-secondary{border-color:var(--line)}
+.ts-btn-secondary:hover{border-color:var(--ink)}
+.ts-btn-ghost{padding:0 6px;text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:5px;text-decoration-color:var(--accent-ink)}
+.ts-btn-ghost:hover{text-underline-offset:3px}
+.ts-btn[disabled]{opacity:.35;cursor:not-allowed;transform:none}
+
+/* Swipe actions sit on a photo. Solid discs, two brand hues: blue = like, yellow = must, black = nope. */
+.ts-acts{display:flex;align-items:center;justify-content:center;gap:16px}
+.ts-act{display:inline-grid;place-items:center;border-radius:var(--radius-pill);border:0;cursor:pointer;padding:0;transition:transform .4s cubic-bezier(.34,1.56,.64,1)}
+.ts-act:active{transform:scale(.86);transition-duration:.08s}
+.ts-act[disabled]{opacity:.35;cursor:not-allowed;transform:none}
+.ts-act svg{display:block;transition:transform .35s cubic-bezier(.34,1.56,.64,1)}
+.ts-act-like{width:64px;height:64px;background:var(--accent);color:var(--on-accent)}
+.ts-act-must{width:52px;height:52px;background:var(--golden);color:var(--on-golden)}
+.ts-act-nope{width:52px;height:52px;background:#0a0a0a;color:#ffffff;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,0.7)}
+.ts-act-undo{width:40px;height:40px;background:transparent;color:var(--on-photo)}
+.ts-act-nope:not([disabled]):hover svg{transform:rotate(90deg)}
+.ts-act-like:not([disabled]):hover svg{animation:ts-beat .7s ease}
+.ts-act-must:not([disabled]):hover svg{animation:ts-wiggle .5s ease}
+.ts-act-undo:not([disabled]):hover svg{transform:rotate(-70deg)}
+@keyframes ts-beat{0%{transform:scale(1)}25%{transform:scale(1.22)}45%{transform:scale(.92)}65%{transform:scale(1.1)}100%{transform:scale(1)}}
+@keyframes ts-wiggle{0%,100%{transform:rotate(0)}25%{transform:rotate(-18deg)}60%{transform:rotate(14deg)}}
+@media (prefers-reduced-motion: reduce){.ts-act svg,.ts-btn,.ts-act,.ts-chip{animation:none!important;transition:none!important}}
+
+.ts-chips{display:flex;flex-wrap:wrap;gap:6px}
+.ts-chip{display:inline-flex;align-items:center;gap:var(--space-1);height:34px;padding:0 14px;border-radius:var(--radius-pill);border:1px solid var(--line);background:transparent;color:var(--ink);font-family:var(--font-sans);font-size:14px;font-weight:600;letter-spacing:-.01em;cursor:pointer;transition:transform .35s cubic-bezier(.34,1.56,.64,1),background-color .15s ease,border-color .15s ease}
+.ts-chip:hover{border-color:var(--ink)}
+.ts-chip:active{transform:scale(.92);transition-duration:.08s}
+.ts-chip[aria-pressed="true"]{background:var(--primary);border-color:var(--primary);color:var(--on-primary)}
+
+.ts-logo{display:inline-block;color:var(--ink);font-family:var(--font-logo);font-weight:500;letter-spacing:-.02em;line-height:1;white-space:nowrap;text-transform:lowercase}
+
+/* From docs/prototype/Main.dc.html */
+a{color:var(--accent-ink)}a:hover{color:var(--ink)}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--accent-ink);outline-offset:3px}
+/* The viewfinder drifts slowly while the camera is open, so it reads as a live feed and not a still. */
+@keyframes ts-drift{from{transform:scale(1.05) translateX(-8px)}to{transform:scale(1.1) translateX(8px)}}
+.ts-drift{animation:ts-drift 9s ease-in-out infinite alternate}
+/* Shown only while GPS is searching; stops the moment the state changes. */
+@keyframes ts-search{0%,100%{opacity:1}50%{opacity:.45}}
+.ts-searching{animation:ts-search 1.2s ease-in-out infinite}
+@keyframes ts-flash{from{opacity:.9}to{opacity:0}}
+.ts-flash{animation:ts-flash 380ms ease-out forwards}
+/* Splash: the wordmark settles in while a bar fills, once, about 1.3 s. */
+@keyframes ts-logo-in{from{opacity:0;transform:translateY(10px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes ts-load{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.ts-logo-in{animation:ts-logo-in 520ms cubic-bezier(.2,.8,.2,1) both}
+.ts-load{transform-origin:left center;animation:ts-load 1100ms cubic-bezier(.65,0,.35,1) 120ms both}
+/* Screen changes: the new screen rises 14px and fades in, so you can tell where you landed. */
+@keyframes ts-enter{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes ts-fade{from{opacity:0}to{opacity:1}}
+@keyframes ts-rise{from{transform:translateY(100%)}to{transform:none}}
+.ts-enter{animation:ts-enter 280ms cubic-bezier(.2,.8,.2,1) both}
+.ts-star{transition:transform .3s cubic-bezier(.34,1.56,.64,1)}
+.ts-star:hover{transform:scale(1.12)}
+.ts-star:active{transform:scale(.9);transition-duration:.08s}
+/* First-visit coach mark: fades in after the page has landed, so the spotlight sits on the real control. */
+.ts-coach{animation:ts-fade 260ms ease-out 320ms both}
+@keyframes ts-stamp{0%{opacity:0;transform:scale(1.35) rotate(var(--r))}60%{opacity:1;transform:scale(.96) rotate(var(--r))}100%{opacity:1;transform:scale(1) rotate(var(--r))}}
+.ts-stamp{transform:rotate(var(--r));animation:ts-stamp 420ms cubic-bezier(.2,.8,.2,1) both}
+.ts-pin{transition:transform .3s cubic-bezier(.34,1.56,.64,1)}
+.ts-pin:hover{transform:scale(1.15)}
+.ts-fade{animation:ts-fade 240ms ease-out both}
+.ts-rise{animation:ts-rise 340ms cubic-bezier(.2,.8,.2,1) both}
+@media (prefers-reduced-motion: reduce){.ts-coach,.ts-stamp{animation:none!important}}
+@media (prefers-reduced-motion: reduce){.ts-drift,.ts-searching,.ts-logo-in,.ts-load,.ts-enter,.ts-rise{animation:none!important}.ts-fade{animation-duration:120ms!important}}
