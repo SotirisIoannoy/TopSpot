@@ -16,6 +16,8 @@ import { allSpots, swipeCount } from '../state/store';
 export function Discover() {
   const { state, dispatch } = useApp();
   const n = swipeCount(state);
+  const last = state.history[state.history.length - 1];
+  const lastSwipe = last && !last.calib ? { id: last.id, action: last.action } : null;
   const deck = useMemo(
     () =>
       buildDeck(allSpots(state), {
@@ -38,9 +40,10 @@ export function Discover() {
         onTap={(id) => dispatch({ type: 'openDetail', id })}
         onUndo={() => dispatch({ type: 'undo' })}
         undoDisabled={n === 0}
+        lastSwipe={lastSwipe}
       />
       {!deck.length && (
-        <div className="absolute inset-0 flex flex-col justify-end gap-3 bg-bg px-6 pb-12 pt-6 text-ink" data-theme="dark">
+        <div className="ts-fade absolute inset-0 flex flex-col justify-end gap-3 bg-bg px-6 pb-12 pt-6 text-ink" data-theme="dark">
           <h2 className="m-0 text-[32px] font-extrabold leading-9 tracking-[-0.02em]">you've seen every spot that fits your filters.</h2>
           <p className="m-0 text-[15px] leading-[22px] text-muted">Widen the distance or switch on more kinds of spots, and the deck refills.</p>
           <div>
@@ -54,7 +57,7 @@ export function Discover() {
           type="button"
           onClick={openFilters}
           aria-label={'Filters: ' + summary}
-          className="inline-flex h-11 cursor-pointer items-center gap-1.5 border-0 bg-transparent pl-[14px] pr-2 text-sm font-bold text-[color:var(--on-photo)]"
+          className="ts-press inline-flex h-11 cursor-pointer items-center gap-1.5 border-0 bg-transparent pl-[14px] pr-2 text-sm font-bold text-[color:var(--on-photo)]"
         >
           <span>{summary}</span>
           <CaretDown size={14} weight="bold" aria-hidden />

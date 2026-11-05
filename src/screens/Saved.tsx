@@ -26,7 +26,7 @@ export function Saved() {
         aria-label={label}
         aria-pressed={sel ? 'true' : 'false'}
         onClick={() => setView(v)}
-        className="grid h-[38px] w-11 cursor-pointer place-items-center rounded-full border-0"
+        className="ts-press ts-press-sm grid h-[38px] w-11 cursor-pointer place-items-center rounded-full border-0"
         style={{ background: sel ? 'var(--surface)' : 'rgba(0,0,0,0)', color: sel ? 'var(--ink)' : 'var(--ink-muted)' }}
       >
         <Icon size={18} weight="bold" aria-hidden />
@@ -80,7 +80,7 @@ function SavedList() {
             aria-label={spot.latin}
             data-theme="dark"
             onClick={() => dispatch({ type: 'openDetail', id: spot.id })}
-            className="relative h-[220px] cursor-pointer overflow-hidden rounded-card border-0 p-0 text-left"
+            className="ts-press relative h-[220px] cursor-pointer overflow-hidden rounded-card border-0 p-0 text-left"
           >
             <Scene spot={spot} />
             <span className="absolute inset-x-0 bottom-0 flex flex-col px-3 pb-3 pt-10 text-white" style={{ background: 'linear-gradient(to top, var(--scrim), rgba(0,0,0,0))' }}>
@@ -167,7 +167,7 @@ function SavedMap() {
         <button
           type="button"
           onClick={() => dispatch({ type: 'openDetail', id: selPlaced.spot.id })}
-          className="ts-enter grid cursor-pointer grid-cols-[72px_minmax(0,1fr)_auto] items-center gap-[14px] rounded-card border border-line bg-surface p-2.5 text-left text-ink"
+          className="ts-enter ts-press grid cursor-pointer grid-cols-[72px_minmax(0,1fr)_auto] items-center gap-[14px] rounded-card border border-line bg-surface p-2.5 text-left text-ink"
         >
           <span className="relative block h-[72px] w-[72px] overflow-hidden rounded-field"><Scene spot={selPlaced.spot} /></span>
           <span className="flex min-w-0 flex-col">

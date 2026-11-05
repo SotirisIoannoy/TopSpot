@@ -11,6 +11,7 @@ body {
   height: 100%;
   background: #050505;
   overflow: hidden;
+  overscroll-behavior: none;
   -webkit-tap-highlight-color: transparent;
   -webkit-font-smoothing: antialiased;
 }
@@ -50,11 +51,6 @@ body {
 :focus-visible {
   outline: 2px solid var(--accent-ink);
   outline-offset: 3px;
-}
-
-button {
-  -webkit-user-select: none;
-  user-select: none;
 }
 
 /* Keep scroll areas smooth on iOS. */

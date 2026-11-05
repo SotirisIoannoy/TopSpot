@@ -34,7 +34,7 @@ export function TabBar({ onSelect }: { onSelect: (tab: TabId) => void }) {
             aria-label={label}
             aria-current={cur ? 'page' : 'false'}
             onClick={() => { onSelect(id); navigate(path); }}
-            className="flex cursor-pointer flex-col items-center justify-center gap-[3px] border-0 bg-transparent text-[11px] font-bold"
+            className="ts-press ts-press-sm flex cursor-pointer flex-col items-center justify-center gap-[3px] border-0 bg-transparent text-[11px] font-bold"
             style={{ color: cur ? 'var(--ink)' : 'var(--ink-muted)' }}
           >
             {id === 'upload' ? (

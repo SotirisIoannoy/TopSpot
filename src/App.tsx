@@ -1,4 +1,4 @@
-import { MotionConfig } from 'framer-motion';
+import { AnimatePresence, MotionConfig } from 'framer-motion';
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { CoachMark } from './components/CoachMark';
 import { Page } from './components/Page';
@@ -72,12 +72,13 @@ function InApp() {
       <TabBar onSelect={onTab} />
       {onSaved && state.savedGuide === 'show' && !state.detailId && (
         <CoachMark
+          key="coach"
           onDone={() => dispatch({ type: 'set', patch: { savedGuide: 'done' } })}
           onTry={() => dispatch({ type: 'set', patch: { savedGuide: 'done', savedView: 'map' } })}
         />
       )}
-      {state.filtersOpen && <Filters />}
-      {state.detailId && <SpotDetail key={state.detailId} id={state.detailId} />}
+      <AnimatePresence>{state.filtersOpen && <Filters key="filters" />}</AnimatePresence>
+      <AnimatePresence>{state.detailId && <SpotDetail key={state.detailId} id={state.detailId} />}</AnimatePresence>
     </div>
   );
 }

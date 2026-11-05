@@ -1,12 +1,14 @@
 import { Button } from './Button';
+import { useDialog } from './useDialog';
 
 /**
  * First visit to Saved: spotlights the list/map toggle (top right) with a short tip.
  * Fades in after the page has landed, so the spotlight sits on the real control.
  */
 export function CoachMark({ onDone, onTry }: { onDone: () => void; onTry: () => void }) {
+  const ref = useDialog<HTMLDivElement>(onDone);
   return (
-    <div className="ts-coach absolute inset-0 z-40" role="dialog" aria-label="Tip: map view">
+    <div ref={ref} tabIndex={-1} className="ts-coach absolute inset-0 z-40 outline-none" role="dialog" aria-modal="true" aria-label="Tip: map view">
       <button
         type="button"
         aria-label="Try the map view"

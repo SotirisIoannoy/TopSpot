@@ -1,5 +1,8 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { animate, motion, useMotionValue, useTransform, type AnimationPlaybackControls, type MotionValue } from 'framer-motion';
+import {
+  animate, motion, useMotionValue, useReducedMotion, useTransform,
+  type AnimationPlaybackControls, type MotionValue,
+} from 'framer-motion';
 import type { Spot, SwipeAction } from '../data/types';
 import { Scene } from './Scene';
 import { SwipeRail } from './SwipeRail';
@@ -18,7 +21,13 @@ const THRESHOLD = 110;
 const FLY_MS = 420;
 const SETTLE_MS = 140;
 const FLY = { duration: FLY_MS / 1000, ease: [0.4, 0, 0.6, 1] as const };
-const SPRING_BACK = { duration: 0.36, ease: [0.34, 1.56, 0.64, 1] as const };
+/** Release below the threshold: a spring that keeps the finger's velocity (design system: ~300 / ~25). */
+const SPRING = { type: 'spring', stiffness: 300, damping: 25 } as const;
+/** A quick flick counts even when it travels less than the threshold. */
+const FLICK_VELOCITY = 500; // px/s
+const FLICK_MIN = 30; // px, so a twitch is not a swipe
+/** Where each swipe leaves the screen, and where an undone card comes back from. */
+const EXIT = { like: { x: 520, y: 80 }, nope: { x: -520, y: 80 }, must: { x: 0, y: -900 } } as const;
 
 /** Lets the details screen swipe the top card ("like it" on the card you are looking at). */
 export const deckControl: { current: { topId: string; fly: (a: SwipeAction) => void } | null } = { current: null };
@@ -32,15 +41,35 @@ interface Props {
   /** Only on Discover; calibration has no undo. */
   onUndo?: () => void;
   undoDisabled?: boolean;
+  /** The swipe that undo will reverse, so the card can fly back in from where it left. */
+  lastSwipe?: { id: string; action: SwipeAction } | null;
 }
 
 const clamp01 = (v: number) => Math.max(0, Math.min(1, v));
 
-export function SwipeDeck({ top, next, onSwipe, onTap, onUndo, undoDisabled }: Props) {
+type Sample = { t: number; x: number; y: number };
+
+/**
+ * Speed of the finger at release in px/s, over the last 100 ms of samples (press point and
+ * release point included). If the finger stopped before lifting, the speed is near 0: a
+ * pause means the user is deciding.
+ */
+function releaseVelocity(list: Sample[]): { x: number; y: number } {
+  const last = list[list.length - 1];
+  const first = list.find((p) => last.t - p.t <= 100) ?? last;
+  const dt = (last.t - first.t) / 1000;
+  if (dt < 0.008) return { x: 0, y: 0 };
+  return { x: (last.x - first.x) / dt, y: (last.y - first.y) / dt };
+}
+
+export function SwipeDeck({ top, next, onSwipe, onTap, onUndo, undoDisabled, lastSwipe }: Props) {
   const x = useMotionValue(0);
   const y = useMotionValue(0);
   const opacity = useMotionValue(1);
-  const rotate = useTransform(x, (v) => v / 16);
+  const radius = useMotionValue(0);
+  const reduced = useReducedMotion();
+  // Reduced motion: the card slides off without rotating.
+  const rotate = useTransform(x, (v) => (reduced ? 0 : v / 16));
   const prog = useTransform([x, y], ([a, b]: number[]) => Math.min(1, (Math.abs(a) + Math.abs(b)) / 160));
   const [phase, setPhase] = useState<'idle' | 'drag' | 'fly'>('idle');
   const [locked, setLocked] = useState(false);
@@ -48,6 +77,10 @@ export function SwipeDeck({ top, next, onSwipe, onTap, onUndo, undoDisabled }: P
   const dragged = useRef(false);
   const timers = useRef<number[]>([]);
   const running = useRef<AnimationPlaybackControls[]>([]);
+  const returning = useRef<{ id: string; action: SwipeAction } | null>(null);
+  const [undoTick, setUndoTick] = useState(0);
+  /** Drag samples from the last 100 ms, for the release velocity. */
+  const samples = useRef<Sample[]>([]);
   const stopAll = () => { running.current.forEach((c) => c.stop()); running.current = []; };
 
   useEffect(() => () => { timers.current.forEach(clearTimeout); running.current.forEach((c) => c.stop()); }, []);
@@ -58,10 +91,58 @@ export function SwipeDeck({ top, next, onSwipe, onTap, onUndo, undoDisabled }: P
   useLayoutEffect(() => {
     running.current.forEach((c) => c.stop());
     running.current = [];
+    const back = returning.current;
+    returning.current = null;
+    if (back && back.id === topId) {
+      // Undo: the card comes back from the side it left, then settles on the spring.
+      const from = EXIT[back.action];
+      x.set(from.x);
+      y.set(from.y);
+      opacity.set(0);
+      radius.set(24);
+      setPhase('fly');
+      const anims = [animate(x, 0, SPRING), animate(y, 0, SPRING), animate(opacity, 1, { duration: 0.2, ease: [0.23, 1, 0.32, 1] })];
+      running.current = anims;
+      // The spring is interruptible, so the lock only covers the first moment of the return.
+      timers.current.push(window.setTimeout(() => { busy.current = false; setLocked(false); }, 200));
+      Promise.all(anims).then(() => {
+        if (running.current !== anims) return;
+        running.current = [];
+        setPhase('idle');
+        animate(radius, 0, { duration: 0.15, ease: 'easeOut' });
+      });
+      return;
+    }
+    if (back) {
+      // Undo restored a spot that is not the top card: nothing flies back in.
+      busy.current = false;
+      setLocked(false);
+    }
     x.set(0);
     y.set(0);
     opacity.set(1);
-  }, [topId, x, y, opacity]);
+    radius.set(0);
+  }, [topId, x, y, opacity, radius]);
+
+  const undo = () => {
+    if (busy.current || !onUndo) return;
+    if (lastSwipe) {
+      returning.current = lastSwipe;
+      busy.current = true;
+      setLocked(true);
+      setUndoTick((n) => n + 1);
+    }
+    onUndo();
+  };
+
+  // The undone spot was not the top card (it was swiped from its details): nothing flies
+  // back, so release the lock the layout effect would have released.
+  useEffect(() => {
+    if (!undoTick || !returning.current) return;
+    returning.current = null;
+    busy.current = false;
+    setLocked(false);
+  }, [undoTick]);
 
   const fly = useCallback(
     (action: SwipeAction) => {
@@ -71,8 +152,9 @@ export function SwipeDeck({ top, next, onSwipe, onTap, onUndo, undoDisabled }: P
       setPhase('fly');
       const dx = x.get();
       const dy = y.get();
-      const target = action === 'like' ? { x: 520, y: dy + 80 } : action === 'nope' ? { x: -520, y: dy + 80 } : { x: dx * 0.5, y: -900 };
+      const target = action === 'must' ? { x: dx * 0.5, y: EXIT.must.y } : { x: EXIT[action].x, y: dy + EXIT[action].y };
       stopAll();
+      animate(radius, 24, { duration: 0.15, ease: 'easeOut' });
       const anims = [
         animate(x, target.x, FLY),
         animate(y, target.y, FLY),
@@ -93,7 +175,7 @@ export function SwipeDeck({ top, next, onSwipe, onTap, onUndo, undoDisabled }: P
         );
       });
     },
-    [top, x, y, opacity, onSwipe],
+    [top, x, y, opacity, radius, onSwipe],
   );
 
   useEffect(() => {
@@ -104,13 +186,20 @@ export function SwipeDeck({ top, next, onSwipe, onTap, onUndo, undoDisabled }: P
   const onDragEnd = () => {
     const dx = x.get();
     const dy = y.get();
-    if (dx > THRESHOLD) fly('like');
-    else if (dx < -THRESHOLD) fly('nope');
-    else if (dy < -THRESHOLD && Math.abs(dx) < 130) fly('must');
+    samples.current.push({ t: performance.now(), x: dx, y: dy });
+    const { x: vx, y: vy } = releaseVelocity(samples.current);
+    const sideways = Math.abs(vx) >= Math.abs(vy);
+    if (dx > THRESHOLD || (sideways && vx > FLICK_VELOCITY && dx > FLICK_MIN)) fly('like');
+    else if (dx < -THRESHOLD || (sideways && vx < -FLICK_VELOCITY && dx < -FLICK_MIN)) fly('nope');
+    else if (Math.abs(dx) < 130 && (dy < -THRESHOLD || (!sideways && vy < -FLICK_VELOCITY && dy < -FLICK_MIN))) fly('must');
     else {
       setPhase('idle');
       stopAll();
-      running.current = [animate(x, 0, SPRING_BACK), animate(y, 0, SPRING_BACK)];
+      running.current = [
+        animate(x, 0, { ...SPRING, velocity: vx }),
+        animate(y, 0, { ...SPRING, velocity: vy }),
+        animate(radius, 0, { duration: 0.2, ease: 'easeOut' }),
+      ];
     }
   };
 
@@ -124,21 +213,31 @@ export function SwipeDeck({ top, next, onSwipe, onTap, onUndo, undoDisabled }: P
           key={top.spot.id}
           drag={!locked}
           dragMomentum={false}
-          onPointerDown={() => { dragged.current = false; }}
-          onDragStart={() => { dragged.current = true; if (!busy.current) setPhase('drag'); }}
+          onPointerDown={() => {
+            dragged.current = false;
+            samples.current = [{ t: performance.now(), x: 0, y: 0 }];
+          }}
+          onDrag={(_, info) => {
+            const t = performance.now();
+            const list = samples.current;
+            list.push({ t, x: info.offset.x, y: info.offset.y });
+            while (list.length > 2 && t - list[0].t > 100) list.shift();
+          }}
+          onDragStart={() => {
+            dragged.current = true;
+            if (busy.current) return;
+            setPhase('drag');
+            animate(radius, 24, { duration: 0.15, ease: 'easeOut' });
+          }}
           onDragEnd={onDragEnd}
           onTap={() => { if (!busy.current && !dragged.current && onTap) onTap(top.spot.id); }}
-          className="absolute inset-0 cursor-grab touch-none select-none overflow-hidden"
-          style={{
-            x, y, rotate, opacity,
-            borderRadius: lifted ? 'var(--radius-card)' : '0px',
-            boxShadow: lifted ? 'var(--shadow-card)' : 'none',
-          }}
+          className={'absolute inset-0 touch-none select-none overflow-hidden ' + (phase === 'drag' ? 'cursor-grabbing' : 'cursor-grab')}
+          style={{ x, y, rotate, opacity, borderRadius: radius, boxShadow: lifted ? 'var(--shadow-card)' : 'none' }}
         >
           <TopCardFace card={top} x={x} y={y} />
         </motion.div>
       )}
-      {top && <SwipeRail onSwipe={fly} onUndo={onUndo} undoDisabled={undoDisabled} />}
+      {top && <SwipeRail onSwipe={fly} onUndo={onUndo ? undo : undefined} undoDisabled={undoDisabled} />}
     </>
   );
 }

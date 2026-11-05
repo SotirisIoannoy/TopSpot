@@ -102,7 +102,7 @@ function Camera() {
           aria-label="Take photo"
           disabled={!locked}
           onClick={() => { if (locked) setFlash(true); }}
-          className="h-[76px] w-[76px] cursor-pointer rounded-full border-4 border-solid border-white bg-transparent p-[5px]"
+          className="ts-press ts-press-sm h-[76px] w-[76px] cursor-pointer disabled:cursor-not-allowed rounded-full border-4 border-solid border-white bg-transparent p-[5px]"
           style={{ opacity: locked ? 1 : 0.35 }}
         >
           <span className="block h-full w-full rounded-full bg-white" />
@@ -136,7 +136,7 @@ function Details() {
             type="button"
             aria-label="Retake photo"
             onClick={() => setUp({ step: 'camera' })}
-            className="absolute left-4 top-4 grid h-11 w-11 cursor-pointer place-items-center rounded-full border-0 bg-[#0a0a0a] text-white"
+            className="ts-press ts-press-sm absolute left-4 top-4 grid h-11 w-11 cursor-pointer place-items-center rounded-full border-0 bg-[#0a0a0a] text-white"
           >
             <ArrowLeft size={20} weight="bold" aria-hidden />
           </button>

@@ -16,7 +16,7 @@ export function Stamp({ spot, date, onOpen }: { spot: Spot; date: string; onOpen
       type="button"
       onClick={onOpen}
       aria-label={spot.latin + ', stamped ' + date}
-      className="flex cursor-pointer flex-col items-center gap-2 border-0 bg-transparent p-0 text-ink"
+      className="ts-press flex cursor-pointer flex-col items-center gap-2 border-0 bg-transparent p-0 text-ink"
     >
       <span
         className="ts-stamp box-border block h-24 w-24 rounded-full p-1"

@@ -44,7 +44,7 @@ export function Top() {
             key={item.spot.id}
             type="button"
             onClick={() => dispatch({ type: 'openDetail', id: item.spot.id })}
-            className="grid cursor-pointer grid-cols-[28px_72px_minmax(0,1fr)_auto] items-center gap-[14px] border-0 bg-transparent p-0 text-left text-ink"
+            className="ts-press grid cursor-pointer grid-cols-[28px_72px_minmax(0,1fr)_auto] items-center gap-[14px] border-0 bg-transparent p-0 text-left text-ink"
           >
             <span className="text-[22px] font-extrabold tabular-nums">{rank}</span>
             <span className="relative block h-[72px] w-[72px] overflow-hidden rounded-field"><Scene spot={item.spot} /></span>

@@ -1,10 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
+import { motion } from 'framer-motion';
 import { ArrowLeft, Check, Flag, Star } from '@phosphor-icons/react';
 import type { SwipeAction } from '../data/types';
+import { Bar } from '../components/Bar';
 import { Button } from '../components/Button';
 import { Scene } from '../components/Scene';
 import { deckControl } from '../components/SwipeDeck';
+import { sheetMotion } from '../components/motion';
+import { useDialog } from '../components/useDialog';
 import { matchOf, whyPicked } from '../lib/recommender';
 import { ratingOf } from '../lib/leaderboard';
 import { SEASON_NOTE } from '../lib/season';
@@ -22,6 +26,7 @@ export function SpotDetail({ id }: { id: string }) {
   const [hover, setHover] = useState(0);
   const timer = useRef<number>();
   useEffect(() => () => clearTimeout(timer.current), []);
+  const dialog = useDialog<HTMLDivElement>(() => dispatch({ type: 'openDetail', id: null }));
 
   const raw = findSpot(state, id);
   if (!raw) return null;
@@ -56,14 +61,22 @@ export function SpotDetail({ id }: { id: string }) {
   const stateLabel = inBeen ? 'You have been here. It is in your passport.' : inMust ? 'On your must-visit list.' : 'In your liked list.';
 
   return (
-    <div role="dialog" aria-label="Spot details" className="ts-rise absolute inset-0 z-30 overflow-y-auto bg-bg">
+    <motion.div
+      ref={dialog}
+      role="dialog"
+      aria-modal="true"
+      aria-label="Spot details"
+      tabIndex={-1}
+      className="scroll absolute inset-0 z-30 bg-bg outline-none"
+      {...sheetMotion}
+    >
       <div className="relative h-[380px]" data-theme="dark">
         <Scene spot={s} />
         <button
           type="button"
           aria-label="Back"
           onClick={close}
-          className="absolute left-4 top-4 grid h-11 w-11 cursor-pointer place-items-center rounded-full border-0 bg-[#0a0a0a] text-white"
+          className="ts-press ts-press-sm absolute left-4 top-4 grid h-11 w-11 cursor-pointer place-items-center rounded-full border-0 bg-[#0a0a0a] text-white"
         >
           <ArrowLeft size={20} weight="bold" aria-hidden />
         </button>
@@ -105,9 +118,7 @@ export function SpotDetail({ id }: { id: string }) {
 
         <div className="flex flex-col gap-2.5 rounded-card bg-accent-tint p-[18px] text-accent-deep">
           <strong className="text-[36px] font-extrabold leading-9 tabular-nums">{matchPct}% match</strong>
-          <div className="h-2 bg-bg">
-            <div className="h-full bg-accent transition-[width] duration-500 ease-[ease]" style={{ width: matchPct + '%' }} />
-          </div>
+          <Bar pct={matchPct} className="h-2 bg-bg" delay={200} />
           <span className="text-[15px] leading-[21px]">{whyPicked(state.taste, s.vibe)}</span>
         </div>
 
@@ -175,6 +186,6 @@ export function SpotDetail({ id }: { id: string }) {
           Prototype: location checks are simulated. Ratings and first explorers are sample data, except the ones you add.
         </span>
       </div>
-    </div>
+    </motion.div>
   );
 }

@@ -1,5 +1,6 @@
 import { useNavigate } from 'react-router-dom';
 import { CITIES, REGIONAL_UNITS_TOTAL } from '../data/spots';
+import { Bar } from '../components/Bar';
 import { Button } from '../components/Button';
 import { Chip, Chips } from '../components/Chip';
 import { Page } from '../components/Page';
@@ -48,9 +49,7 @@ export function Profile() {
                 <span className="text-[13px] text-[#e3e8ff]">regional units</span>
               </div>
             </div>
-            <div aria-hidden className="h-1.5" style={{ background: 'rgba(255,255,255,0.28)' }}>
-              <div className="h-full bg-white transition-[width] duration-500 ease-[ease]" style={{ width: unitPct + '%' }} />
-            </div>
+            <Bar pct={unitPct} className="h-1.5" fill="#ffffff" trackStyle={{ background: 'rgba(255,255,255,0.28)' }} />
             <span className="text-sm leading-5 text-[#e3e8ff]">
               A stamp for every spot you actually stood at, confirmed by your location. Stamps count more than likes when top spot picks your next card.
             </span>
