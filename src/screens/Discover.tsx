@@ -1,0 +1,65 @@
+import { useCallback, useMemo } from 'react';
+import { CaretDown } from '@phosphor-icons/react';
+import type { SwipeAction } from '../data/types';
+import { CITIES } from '../data/spots';
+import { Button } from '../components/Button';
+import { Logo } from '../components/Logo';
+import { SwipeDeck } from '../components/SwipeDeck';
+import { buildDeck } from '../lib/recommender';
+import { seasonOf } from '../lib/season';
+import { kmLabel } from '../lib/geo';
+import { useApp } from '../state/AppState';
+import { distLabelOf, maxKmOf } from '../state/derived';
+import { allSpots, swipeCount } from '../state/store';
+
+/** Full-screen photo card, filter at the top right, swipe buttons on the right edge. */
+export function Discover() {
+  const { state, dispatch } = useApp();
+  const n = swipeCount(state);
+  const deck = useMemo(
+    () =>
+      buildDeck(allSpots(state), {
+        taste: state.taste, home: CITIES[state.city], maxKm: maxKmOf(state.dist), cats: state.cats,
+        swiped: state.swiped, swipeCount: n, season: seasonOf(),
+      }),
+    [state, n],
+  );
+  const card = (i: number) => (deck[i] ? { spot: deck[i].spot, kmLabel: kmLabel(deck[i].km) } : null);
+  const onSwipe = useCallback((action: SwipeAction, id: string) => dispatch({ type: 'swipe', action, id }), [dispatch]);
+  const openFilters = () => dispatch({ type: 'filters', open: true });
+  const summary = distLabelOf(state.dist) + (state.cats.length < 4 ? ' · ' + state.cats.length + ' kinds' : '');
+
+  return (
+    <div className="ts-fade absolute inset-0 overflow-hidden bg-[#0a0a0a] text-[color:var(--on-photo)]" data-theme="dark">
+      <SwipeDeck
+        top={card(0)}
+        next={card(1)}
+        onSwipe={onSwipe}
+        onTap={(id) => dispatch({ type: 'openDetail', id })}
+        onUndo={() => dispatch({ type: 'undo' })}
+        undoDisabled={n === 0}
+      />
+      {!deck.length && (
+        <div className="absolute inset-0 flex flex-col justify-end gap-3 bg-bg px-6 pb-12 pt-6 text-ink" data-theme="dark">
+          <h2 className="m-0 text-[32px] font-extrabold leading-9 tracking-[-0.02em]">you've seen every spot that fits your filters.</h2>
+          <p className="m-0 text-[15px] leading-[22px] text-muted">Widen the distance or switch on more kinds of spots, and the deck refills.</p>
+          <div>
+            <Button variant="primary" onClick={openFilters}>change filters</Button>
+          </div>
+        </div>
+      )}
+      <div className="absolute inset-x-0 top-0 flex h-16 items-center justify-between pl-5 pr-3">
+        <Logo size={22} />
+        <button
+          type="button"
+          onClick={openFilters}
+          aria-label={'Filters: ' + summary}
+          className="inline-flex h-11 cursor-pointer items-center gap-1.5 border-0 bg-transparent pl-[14px] pr-2 text-sm font-bold text-[color:var(--on-photo)]"
+        >
+          <span>{summary}</span>
+          <CaretDown size={14} weight="bold" aria-hidden />
+        </button>
+      </div>
+    </div>
+  );
+}

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { animate, motion, useMotionValue, useTransform, type MotionValue } from 'framer-motion';
+import { animate, motion, useMotionValue, useTransform, type AnimationPlaybackControls, type MotionValue } from 'framer-motion';
 import type { Spot, SwipeAction } from '../data/types';
 import { Scene } from './Scene';
 import { SwipeRail } from './SwipeRail';
@@ -47,13 +47,17 @@ export function SwipeDeck({ top, next, onSwipe, onTap, onUndo, undoDisabled }: P
   const busy = useRef(false);
   const dragged = useRef(false);
   const timers = useRef<number[]>([]);
+  const running = useRef<AnimationPlaybackControls[]>([]);
+  const stopAll = () => { running.current.forEach((c) => c.stop()); running.current = []; };
 
-  useEffect(() => () => timers.current.forEach(clearTimeout), []);
+  useEffect(() => () => { timers.current.forEach(clearTimeout); running.current.forEach((c) => c.stop()); }, []);
 
   // The next card takes the top position at rest. Runs before paint, so the old card is
   // never seen jumping back.
   const topId = top?.spot.id;
   useLayoutEffect(() => {
+    running.current.forEach((c) => c.stop());
+    running.current = [];
     x.set(0);
     y.set(0);
     opacity.set(1);
@@ -68,22 +72,26 @@ export function SwipeDeck({ top, next, onSwipe, onTap, onUndo, undoDisabled }: P
       const dx = x.get();
       const dy = y.get();
       const target = action === 'like' ? { x: 520, y: dy + 80 } : action === 'nope' ? { x: -520, y: dy + 80 } : { x: dx * 0.5, y: -900 };
-      animate(x, target.x, FLY);
-      animate(y, target.y, FLY);
-      animate(opacity, 0, { duration: FLY_MS / 1000, ease: 'easeIn' });
+      stopAll();
+      const anims = [
+        animate(x, target.x, FLY),
+        animate(y, target.y, FLY),
+        animate(opacity, 0, { duration: FLY_MS / 1000, ease: 'easeIn' }),
+      ];
+      running.current = anims;
       const id = top.spot.id;
-      timers.current.push(
-        window.setTimeout(() => {
-          setPhase('idle');
-          onSwipe(action, id);
-          timers.current.push(
-            window.setTimeout(() => {
-              busy.current = false;
-              setLocked(false);
-            }, SETTLE_MS),
-          );
-        }, FLY_MS),
-      );
+      // Commit only once the card is fully off screen, so no late frame can move the next card.
+      Promise.all(anims).then(() => {
+        running.current = [];
+        setPhase('idle');
+        onSwipe(action, id);
+        timers.current.push(
+          window.setTimeout(() => {
+            busy.current = false;
+            setLocked(false);
+          }, SETTLE_MS),
+        );
+      });
     },
     [top, x, y, opacity, onSwipe],
   );
@@ -101,8 +109,8 @@ export function SwipeDeck({ top, next, onSwipe, onTap, onUndo, undoDisabled }: P
     else if (dy < -THRESHOLD && Math.abs(dx) < 130) fly('must');
     else {
       setPhase('idle');
-      animate(x, 0, SPRING_BACK);
-      animate(y, 0, SPRING_BACK);
+      stopAll();
+      running.current = [animate(x, 0, SPRING_BACK), animate(y, 0, SPRING_BACK)];
     }
   };
 

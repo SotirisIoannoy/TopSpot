@@ -42,15 +42,14 @@ The `.dc.html` files use a small template language: `{{value}}` holes, `<sc-if v
 - `src/index.css`: the mobile shell (`.shell`), safe-area helpers, keyframes.
 - `src/data/types.ts`, `src/data/spots.ts` (24 exact spots with Greek names, units, coordinates, vibes, sample stats, sample ratings, sample explorers; calibration list; cities; distance presets; simulated GPS fixes), `src/data/photos.ts` (map of real photos, empty for now).
 - `src/lib/geo.ts` (haversine, km label, map projection, coordinate format), `src/lib/season.ts`.
-- `src/App.tsx` is a placeholder.
+- `src/lib/recommender.ts` and `src/lib/leaderboard.ts`: pure functions with Vitest tests (ported from `Main.dc.html`).
+- `src/state/store.ts` (one reducer, tested) and `src/state/AppState.tsx` (context, saved to `localStorage` in try/catch). A reload shows the splash and goes back to where the user was.
+- `src/components/`: `Scene`, `SwipeDeck` (Framer Motion drag), `SwipeRail`, `TabBar`, `Logo`, `Button`, `Chip`, `Sheet`, `CoachMark`, `GreeceMap`, `Stamp`, `TasteBars`, `Tabs`, `Page`.
+- `src/screens/`: Splash, Welcome, Calibration, Ready, Discover, SpotDetail, Filters, Top, AddSpot (camera, details, done), Saved (list + map), Profile. Tabs are routes (`/`, `/top`, `/add`, `/saved`, `/you`), so the host needs an SPA fallback to `index.html`.
+- The GPS is simulated; set `GPS_SIMULATION` in `src/data/spots.ts` to `'no signal'` to see the camera's error state.
 
 ## Still to do
 
-1. `src/lib/recommender.ts`: neutral taste, centered-cosine match, learn (like 0.25, must 0.5, nope -0.15, stamp 0.6, stars (s-3)×0.15), deck ranking (match × season × freshness × proximity, every 10th card from the bottom half), "why we picked this". Port from `Main.dc.html`. Unit tests.
-2. `src/lib/leaderboard.ts`: `ratingOf`, Bayesian average, the three boards. Unit tests.
-3. State: one reducer + context, persisted to `localStorage` in try/catch.
-4. Components: `Scene` (postcard, port of `Scene.dc.html`; show `PHOTOS[id]` instead when it exists), `SwipeDeck` with Framer Motion drag, `SwipeRail`, `TabBar`, `Logo`, `Button`, `Chip`, `Sheet`, `CoachMark`, `GreeceMap`, `Stamp`.
-5. Screens: Splash, Welcome, Calibration, Ready, Discover, SpotDetail, Filters, Top, AddSpot (camera, details, done), Saved (list + map), Profile.
 6. Run `npm run build` and the tests, check every screen at 390 × 844 in the browser, both themes.
 7. README with screenshots and live link (deploy to Vercel or Netlify), `docs/ai-usage.md`.
 8. Repo: make it private and add `tedaueb` as a collaborator.

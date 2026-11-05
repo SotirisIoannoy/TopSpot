@@ -68,12 +68,12 @@ export const BY_ID: Record<string, Spot> = Object.fromEntries(SPOTS.map((s) => [
 /** Ten spots that cover every vibe axis, shown in this order during onboarding. */
 export const CALIBRATION = ['lycabettus', 'legrena', 'bafi', 'kallimarmaro', 'sounio', 'oxya', 'vouliagmeni', 'agiasofia', 'sarakiniko', 'trigonion'];
 
-export const CITIES: Record<string, [number, number]> = {
+export const CITIES = {
   Athens: [37.9838, 23.7275],
   Thessaloniki: [40.6401, 22.9444],
   Patras: [38.2466, 21.7346],
   Heraklion: [35.3387, 25.1442],
-};
+} satisfies Record<string, [number, number]>;
 
 export const DISTANCES = [
   { id: 'near', label: 'under 20 km', km: 20 },
@@ -104,11 +104,14 @@ export const GPS_FIXES = [
 ];
 
 /** What the simulated viewfinder shows for each new upload. */
-export const VIEWFINDER: Pick<Spot, 'cat' | 'time' | 'ruin' | 'water'>[] = [
-  { cat: 'beach', time: 'golden', ruin: false, water: false },
-  { cat: 'view', time: 'golden', ruin: true, water: false },
-  { cat: 'nature', time: 'day', ruin: false, water: true },
-  { cat: 'city', time: 'dusk', ruin: false, water: false },
+export const VIEWFINDER: (Pick<Spot, 'cat' | 'time' | 'ruin' | 'water'> & { vibe: Partial<Vibe> })[] = [
+  { cat: 'beach', time: 'golden', ruin: false, water: false, vibe: { sea: 1 } },
+  { cat: 'view', time: 'golden', ruin: true, water: false, vibe: { sea: 0.7 } },
+  { cat: 'nature', time: 'day', ruin: false, water: true, vibe: { sea: 0.2 } },
+  { cat: 'city', time: 'dusk', ruin: false, water: false, vibe: { sea: 0.6 } },
 ];
+
+/** Simulated GPS for the in-app camera. Set to 'no signal' to see the error state. */
+export const GPS_SIMULATION: 'locks on' | 'no signal' = 'locks on';
 
 export const REGIONAL_UNITS_TOTAL = 74;
