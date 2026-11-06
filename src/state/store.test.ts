@@ -24,20 +24,20 @@ describe('onboarding', () => {
 
 describe('swipes', () => {
   it('saves likes and musts, newest first, and moves the taste', () => {
-    const st = run(inApp(), { type: 'swipe', action: 'like', id: 'legrena' }, { type: 'swipe', action: 'must', id: 'sounio' },
+    const st = run(inApp(), { type: 'swipe', action: 'like', id: 'limanakia' }, { type: 'swipe', action: 'must', id: 'sounio' },
       { type: 'swipe', action: 'like', id: 'balos' });
-    expect(st.liked).toEqual(['balos', 'legrena']);
+    expect(st.liked).toEqual(['balos', 'limanakia']);
     expect(st.must).toEqual(['sounio']);
     expect(st.taste.sea).toBeGreaterThan(0.5);
     expect(swipeCount(st)).toBe(3);
   });
   it('undo restores the taste exactly and removes the spot from the lists', () => {
-    const a = run(inApp(), { type: 'swipe', action: 'like', id: 'legrena' });
+    const a = run(inApp(), { type: 'swipe', action: 'like', id: 'limanakia' });
     const b = run(a, { type: 'swipe', action: 'must', id: 'oxya' }, { type: 'undo' });
     expect(b.taste).toEqual(a.taste);
     expect(b.must).toEqual([]);
     expect(b.swiped.oxya).toBeUndefined();
-    expect(b.liked).toEqual(['legrena']);
+    expect(b.liked).toEqual(['limanakia']);
   });
 });
 
