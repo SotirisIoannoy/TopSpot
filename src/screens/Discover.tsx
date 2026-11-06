@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo } from 'react';
+import { useCallback, useEffect, useMemo, useRef } from 'react';
 import { CaretDown } from '@phosphor-icons/react';
 import type { SwipeAction } from '../data/types';
 import { CITIES } from '../data/spots';
@@ -7,7 +7,7 @@ import { Logo } from '../components/Logo';
 import { photoIdOf, preloadPhoto } from '../components/photoStore';
 import { SIZES_FULL } from '../lib/photo';
 import { SwipeDeck } from '../components/SwipeDeck';
-import { buildDeck } from '../lib/recommender';
+import { buildDeck, keepShown } from '../lib/recommender';
 import { seasonOf } from '../lib/season';
 import { kmLabel } from '../lib/geo';
 import { useApp } from '../state/AppState';
@@ -20,7 +20,7 @@ export function Discover() {
   const n = swipeCount(state);
   const last = state.history[state.history.length - 1];
   const lastSwipe = last && !last.calib ? { id: last.id, action: last.action } : null;
-  const deck = useMemo(
+  const ranked = useMemo(
     () =>
       buildDeck(allSpots(state), {
         taste: state.taste, home: CITIES[state.city], maxKm: maxKmOf(state.dist), cats: state.cats,
@@ -28,14 +28,22 @@ export function Discover() {
       }),
     [state, n],
   );
+  // What is on screen never reshuffles: the card you are looking at stays on top, and the card
+  // already drawn under it is the one that comes up next. The new taste re-ranks the rest.
+  const shown = useRef<{ top?: string; next?: string }>({});
+  const deck = useMemo(() => keepShown(ranked, shown.current), [ranked]);
+  useEffect(() => {
+    shown.current = { top: deck[0]?.spot.id, next: deck[1]?.spot.id };
+  }, [deck]);
   const card = (i: number) => (deck[i] ? { spot: deck[i].spot, kmLabel: kmLabel(deck[i].km) } : null);
   const onSwipe = useCallback((action: SwipeAction, id: string) => dispatch({ type: 'swipe', action, id }), [dispatch]);
   const openFilters = () => dispatch({ type: 'filters', open: true });
   const kinds = state.cats.length;
   const summary = distLabelOf(state.dist) + (kinds < 4 ? ' · ' + kinds + (kinds === 1 ? ' kind' : ' kinds') : '');
 
-  // deck[1] is already drawn as the next card; fetch the two after it so no card ever waits.
-  const ahead = [deck[2]?.spot, deck[3]?.spot];
+  // deck[1] is already drawn as the next card; fetch the ones after it so no card ever waits.
+  // Five ahead, because the order past the next card can still change with each swipe.
+  const ahead = deck.slice(2, 7).map((r) => r.spot);
   const aheadKey = ahead.map((s) => s?.id).join();
   useEffect(() => {
     ahead.forEach((s) => s && preloadPhoto(photoIdOf(s), SIZES_FULL));
@@ -50,7 +58,7 @@ export function Discover() {
         next={card(1)}
         onSwipe={onSwipe}
         onTap={(id) => dispatch({ type: 'openDetail', id })}
-        onUndo={() => dispatch({ type: 'undo' })}
+        onUndo={() => { shown.current = {}; dispatch({ type: 'undo' }); }}
         undoDisabled={n === 0}
         lastSwipe={lastSwipe}
       />

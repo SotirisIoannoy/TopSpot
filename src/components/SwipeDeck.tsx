@@ -81,6 +81,8 @@ export function SwipeDeck({ top, next, onSwipe, onTap, onUndo, undoDisabled, las
   const tilt = useMotionValue(0);
   const rotate = useTransform([x, tilt], ([v, t]: number[]) => (reduced ? 0 : Math.max(-MAX_TILT, Math.min(MAX_TILT, v / 16)) + t));
   const prog = useTransform([x, y], ([a, b]: number[]) => Math.min(1, (Math.abs(a) + Math.abs(b)) / 160));
+  const nextScale = useTransform(prog, (p) => 0.92 + 0.08 * p);
+  const nextDim = useTransform(prog, (p) => 0.45 * (1 - p));
   const [phase, setPhase] = useState<'idle' | 'drag' | 'fly'>('idle');
   const [locked, setLocked] = useState(false);
   const busy = useRef(false);
@@ -223,9 +225,17 @@ export function SwipeDeck({ top, next, onSwipe, onTap, onUndo, undoDisabled, las
 
   const lifted = phase !== 'idle';
 
+  // The next card and the top card are the same kind of element keyed by spot id, with the
+  // photo as the first child. When a swipe promotes the next card, React keeps that element
+  // and its <img>, so the photo that was already on screen stays put: no remount, no fade.
   return (
     <>
-      {next && <NextCard key={next.spot.id + '-next'} card={next} prog={prog} />}
+      {next && (
+        <motion.div key={next.spot.id} className="absolute inset-0 overflow-hidden rounded-card" style={{ scale: nextScale }}>
+          <Photo spot={next.spot} sizes={SIZES_FULL} priority="eager" />
+          <motion.div className="absolute inset-0 bg-ink-black" style={{ opacity: nextDim }} />
+        </motion.div>
+      )}
       {top && (
         <motion.div
           key={top.spot.id}
@@ -250,24 +260,14 @@ export function SwipeDeck({ top, next, onSwipe, onTap, onUndo, undoDisabled, las
           onDragEnd={onDragEnd}
           onTap={() => { if (!busy.current && !dragged.current && onTap) onTap(top.spot.id); }}
           className={'absolute inset-0 touch-none select-none overflow-hidden ' + (phase === 'drag' ? 'cursor-grabbing' : 'cursor-grab')}
-          style={{ x, y, rotate, opacity, borderRadius: radius, boxShadow: lifted ? 'var(--shadow-card)' : 'none' }}
+          style={{ x, y, rotate, opacity, scale: 1, borderRadius: radius, boxShadow: lifted ? 'var(--shadow-card)' : 'none' }}
         >
+          <Photo spot={top.spot} sizes={SIZES_FULL} priority="high" />
           <TopCardFace card={top} x={x} y={y} />
         </motion.div>
       )}
       {top && <SwipeRail onSwipe={(a) => fly(a)} onUndo={onUndo ? undo : undefined} undoDisabled={undoDisabled} />}
     </>
-  );
-}
-
-function NextCard({ card, prog }: { card: DeckCard; prog: MotionValue<number> }) {
-  const scale = useTransform(prog, (p) => 0.92 + 0.08 * p);
-  const dim = useTransform(prog, (p) => 0.45 * (1 - p));
-  return (
-    <motion.div className="absolute inset-0 overflow-hidden rounded-card" style={{ scale }}>
-      <Photo spot={card.spot} sizes={SIZES_FULL} priority="eager" />
-      <motion.div className="absolute inset-0 bg-ink-black" style={{ opacity: dim }} />
-    </motion.div>
   );
 }
 
@@ -280,7 +280,6 @@ function TopCardFace({ card, x, y }: { card: DeckCard; x: MotionValue<number>; y
   const s = card.spot;
   return (
     <>
-      <Photo spot={s} sizes={SIZES_FULL} priority="high" />
       <div className="ts-scrim-card-top pointer-events-none absolute inset-x-0 top-0 h-[140px]" />
       <div className="ts-scrim-card-bottom pointer-events-none absolute inset-x-0 bottom-0 h-[62%]" />
       <div className="ts-on-photo pointer-events-none absolute bottom-7 left-5 right-[100px] flex flex-col text-on-photo">

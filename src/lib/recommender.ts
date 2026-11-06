@@ -141,3 +141,17 @@ export function whyPicked(taste: Vibe, vibe: Partial<Vibe>): string {
   if (axes.length === 1) return 'You keep choosing ' + AXIS_ADJ[axes[0]] + ' spots.';
   return 'You keep choosing ' + AXIS_ADJ[axes[0]] + ', ' + AXIS_ADJ[axes[1]] + ' spots.';
 }
+
+/**
+ * Keep the cards already on screen in place. If the top card is still in the deck it stays on
+ * top; if it was swiped, the card that was shown under it takes its place. The next card stays
+ * the same as long as the top card does. Everything else follows the fresh ranking.
+ */
+export function keepShown<T extends { spot: { id: string } }>(ranked: T[], shown: { top?: string; next?: string }): T[] {
+  const find = (id?: string) => (id ? ranked.find((r) => r.spot.id === id) : undefined);
+  const top = find(shown.top);
+  const pinned = top ? [top, find(shown.next)] : [find(shown.next)];
+  const keep = pinned.filter((r): r is T => !!r);
+  if (!keep.length) return ranked;
+  return [...keep, ...ranked.filter((r) => !keep.includes(r))];
+}

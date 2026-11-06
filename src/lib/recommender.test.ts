@@ -3,7 +3,7 @@ import { AXES, type Spot, type Vibe } from '../data/types';
 import { BY_ID, CALIBRATION, CITIES, SPOTS } from '../data/spots';
 import {
   RATE, buildDeck, calibrationDeck, learn, learnFromStamp, learnFromStars, learnFromSwipe, matchOf, neutralTaste,
-  scoreOf, starRate, viewsPercentile, whyPicked,
+  keepShown, scoreOf, starRate, viewsPercentile, whyPicked,
 } from './recommender';
 
 function vibe(p: Partial<Vibe>, rest = 0.5): Vibe {
@@ -162,5 +162,21 @@ describe('whyPicked', () => {
   });
   it('says it is something different when nothing is shared', () => {
     expect(whyPicked(neutralTaste(), BY_ID.sounio.vibe)).toMatch(/^Different from what you usually pick/);
+  });
+});
+
+describe('keepShown', () => {
+  const r = (...ids: string[]) => ids.map((id) => ({ spot: { id } }));
+  const ids = (l: { spot: { id: string } }[]) => l.map((x) => x.spot.id);
+  it('promotes the card that was shown under the swiped one', () => {
+    // a was on top and got swiped; b was shown next; the new ranking puts c first
+    expect(ids(keepShown(r('c', 'b', 'd'), { top: 'a', next: 'b' }))).toEqual(['b', 'c', 'd']);
+  });
+  it('keeps the top and next cards in place while the top is still there', () => {
+    expect(ids(keepShown(r('c', 'd', 'a', 'b'), { top: 'a', next: 'b' }))).toEqual(['a', 'b', 'c', 'd']);
+  });
+  it('falls back to the ranking when nothing shown is left', () => {
+    expect(ids(keepShown(r('c', 'd'), { top: 'a', next: 'b' }))).toEqual(['c', 'd']);
+    expect(ids(keepShown(r('c', 'd'), {}))).toEqual(['c', 'd']);
   });
 });
