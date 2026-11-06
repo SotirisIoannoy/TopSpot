@@ -79,7 +79,7 @@ describe('learn', () => {
   });
   it('makes a change you can see after a few likes', () => {
     let t = neutralTaste();
-    ['legrena', 'sarakiniko', 'balos'].forEach((id) => { t = learnFromSwipe(t, BY_ID[id].vibe, 'like'); });
+    ['limanakia', 'sarakiniko', 'balos'].forEach((id) => { t = learnFromSwipe(t, BY_ID[id].vibe, 'like'); });
     expect(matchOf(t, BY_ID.navagio.vibe)).toBeGreaterThan(matchOf(t, BY_ID.kallimarmaro.vibe));
   });
 });
@@ -113,12 +113,18 @@ describe('buildDeck', () => {
     expect(d[0].spot.cat).not.toBe('city');
   });
   it('skips swiped spots, other categories and spots out of range', () => {
-    const d = buildDeck(SPOTS, deckOpts({ swiped: { legrena: 'like' }, cats: ['beach'], maxKm: 150 }));
-    expect(d.map((r) => r.spot.id)).toEqual(['sarakiniko']);
-    expect(d[0].km).toBeLessThanOrEqual(150);
+    const d = buildDeck(SPOTS, deckOpts({ swiped: { limanakia: 'like' }, cats: ['beach'], maxKm: 150 }));
+    expect(d.length).toBeGreaterThan(0);
+    expect(d.some((r) => r.spot.id === 'limanakia')).toBe(false);
+    d.forEach((r) => {
+      expect(r.spot.cat).toBe('beach');
+      expect(r.km).toBeLessThanOrEqual(150);
+    });
+    // a far beach is out of range
+    expect(d.some((r) => r.spot.id === 'navagio')).toBe(false);
   });
   it('never shows the user their own uploads', () => {
-    const mine: Spot = { ...BY_ID.legrena, id: 'u1', mine: true };
+    const mine: Spot = { ...BY_ID.limanakia, id: 'u1', mine: true };
     expect(buildDeck([...SPOTS, mine], deckOpts()).some((r) => r.spot.id === 'u1')).toBe(false);
   });
   it('puts a bottom-half spot first on every 10th card', () => {
@@ -141,7 +147,7 @@ describe('buildDeck', () => {
 describe('calibrationDeck', () => {
   it('keeps the fixed order and drops swiped cards', () => {
     expect(calibrationDeck(CALIBRATION, {})).toEqual(CALIBRATION);
-    expect(calibrationDeck(CALIBRATION, { lycabettus: 'like' })[0]).toBe('legrena');
+    expect(calibrationDeck(CALIBRATION, { lycabettus: 'like' })[0]).toBe('limanakia');
   });
   it('covers every vibe axis with at least one strong card', () => {
     AXES.forEach((a) => expect(CALIBRATION.some((id) => BY_ID[id].vibe[a] >= 0.7)).toBe(true));
