@@ -50,6 +50,8 @@ The `.dc.html` files use a small template language: `{{value}}` holes, `<sc-if v
 
 ## Still to do
 
-6. Run `npm run build` and the tests, check every screen at 390 × 844 in the browser, both themes.
-7. README with screenshots and live link (deploy to Vercel or Netlify), `docs/ai-usage.md`.
+6. Light theme: the tokens exist, but the app always runs dark and there is no way to switch yet.
+7. Real photos from Wikimedia Commons for every spot, with the credits table in the README (in progress).
 8. Repo: make it private and add `tedaueb` as a collaborator.
+
+Done since: README with screenshots and the live link (Netlify, https://mellifluous-sunflower-c5b79f.netlify.app, settings in `netlify.toml`); build, tests and every screen checked at 390 × 844, 360 × 740 and desktop in the dark theme.
