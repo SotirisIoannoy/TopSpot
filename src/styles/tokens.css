@@ -52,11 +52,29 @@
   --space-2: 8px;
   --space-3: 12px;
   --space-4: 16px;
+  --space-5: 20px;
   --space-6: 24px;
   --space-8: 32px;
+  --space-10: 40px;
   --radius-field: 12px;
   --radius-card: 24px;
   --radius-pill: 999px;
   --font-sans: 'Commissioner', 'Segoe UI', system-ui, -apple-system, sans-serif;
   --font-logo: 'Outfit', 'Commissioner', system-ui, sans-serif;
+  --ease-out: cubic-bezier(.23, 1, .32, 1);
+
+  /* Photo surfaces are always dark, in both themes. */
+  --ink-black: #0a0a0a;             /* black that stays black: nope disc, been pin, badges on photos */
+  --on-photo-muted: #d4d4cf;        /* unit and Latin name on photos */
+  --on-accent-muted: #e3e8ff;       /* secondary text on the blue passport card */
+  --photo-text-shadow: 0 1px 2px rgba(0, 0, 0, .35);
+  /* Eased multi-stop scrims: no visible band edge on a real photo, 4.5:1 for white text on a white photo. */
+  --scrim-card-top: linear-gradient(to bottom, rgba(0,0,0,.70) 0%, rgba(0,0,0,.58) 30%, rgba(0,0,0,.36) 60%, rgba(0,0,0,.14) 84%, rgba(0,0,0,0) 100%);
+  --scrim-card-bottom: linear-gradient(to top, rgba(0,0,0,.88) 0%, rgba(0,0,0,.80) 20%, rgba(0,0,0,.68) 36%, rgba(0,0,0,.52) 50%, rgba(0,0,0,.32) 64%, rgba(0,0,0,.14) 78%, rgba(0,0,0,.03) 92%, rgba(0,0,0,0) 100%);
+  --scrim-welcome: linear-gradient(to top, #0a0a0a 0%, #0a0a0a 34%, rgba(10,10,10,.86) 46%, rgba(10,10,10,.56) 60%, rgba(10,10,10,.24) 78%, rgba(10,10,10,0) 100%);
+  --scrim-tile: linear-gradient(to top, rgba(0,0,0,.84) 0%, rgba(0,0,0,.66) 40%, rgba(0,0,0,.28) 72%, rgba(0,0,0,0) 100%);
+  --scrim-credit: linear-gradient(to top, rgba(0,0,0,.55), rgba(0,0,0,0));
+  --scrim-credit-top: linear-gradient(to bottom, rgba(0,0,0,.55), rgba(0,0,0,0));
+  --scrim-camera-top: linear-gradient(to bottom, rgba(0,0,0,.6) 0%, rgba(0,0,0,0) 24%);
+  --scrim-camera-bottom: linear-gradient(to top, rgba(0,0,0,.78) 0%, rgba(0,0,0,.55) 14%, rgba(0,0,0,.25) 26%, rgba(0,0,0,0) 36%);
 }

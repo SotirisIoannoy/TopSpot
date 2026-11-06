@@ -1,9 +1,11 @@
-import { useCallback, useMemo } from 'react';
+import { useCallback, useEffect, useMemo } from 'react';
 import { CaretDown } from '@phosphor-icons/react';
 import type { SwipeAction } from '../data/types';
 import { CITIES } from '../data/spots';
 import { Button } from '../components/Button';
 import { Logo } from '../components/Logo';
+import { photoIdOf, preloadPhoto } from '../components/photoStore';
+import { SIZES_FULL } from '../lib/photo';
 import { SwipeDeck } from '../components/SwipeDeck';
 import { buildDeck } from '../lib/recommender';
 import { seasonOf } from '../lib/season';
@@ -29,10 +31,20 @@ export function Discover() {
   const card = (i: number) => (deck[i] ? { spot: deck[i].spot, kmLabel: kmLabel(deck[i].km) } : null);
   const onSwipe = useCallback((action: SwipeAction, id: string) => dispatch({ type: 'swipe', action, id }), [dispatch]);
   const openFilters = () => dispatch({ type: 'filters', open: true });
-  const summary = distLabelOf(state.dist) + (state.cats.length < 4 ? ' · ' + state.cats.length + ' kinds' : '');
+  const kinds = state.cats.length;
+  const summary = distLabelOf(state.dist) + (kinds < 4 ? ' · ' + kinds + (kinds === 1 ? ' kind' : ' kinds') : '');
+
+  // deck[1] is already drawn as the next card; fetch the two after it so no card ever waits.
+  const ahead = [deck[2]?.spot, deck[3]?.spot];
+  const aheadKey = ahead.map((s) => s?.id).join();
+  useEffect(() => {
+    ahead.forEach((s) => s && preloadPhoto(photoIdOf(s), SIZES_FULL));
+    // Re-run only when the upcoming cards change.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [aheadKey]);
 
   return (
-    <div className="ts-fade absolute inset-0 overflow-hidden bg-[#0a0a0a] text-[color:var(--on-photo)]" data-theme="dark">
+    <div className="ts-fade absolute inset-0 overflow-hidden bg-ink-black text-on-photo" data-theme="dark">
       <SwipeDeck
         top={card(0)}
         next={card(1)}
@@ -43,21 +55,21 @@ export function Discover() {
         lastSwipe={lastSwipe}
       />
       {!deck.length && (
-        <div className="ts-fade absolute inset-0 flex flex-col justify-end gap-3 bg-bg px-6 pb-12 pt-6 text-ink" data-theme="dark">
-          <h2 className="m-0 text-[32px] font-extrabold leading-9 tracking-[-0.02em]">you've seen every spot that fits your filters.</h2>
-          <p className="m-0 text-[15px] leading-[22px] text-muted">Widen the distance or switch on more kinds of spots, and the deck refills.</p>
+        <div className="ts-fade absolute inset-0 flex flex-col justify-end gap-3 bg-bg px-6 pb-10 pt-6 text-ink" data-theme="dark">
+          <h2 className="m-0 text-balance text-[32px] font-extrabold leading-9 tracking-[-0.02em]">you've seen every spot that fits your filters.</h2>
+          <p className="m-0 text-pretty text-[15px] leading-[22px] text-muted">Widen the distance or switch on more kinds of spots, and the deck refills.</p>
           <div>
             <Button variant="primary" onClick={openFilters}>change filters</Button>
           </div>
         </div>
       )}
-      <div className="absolute inset-x-0 top-0 flex h-16 items-center justify-between pl-5 pr-3">
+      <div className="ts-on-photo absolute inset-x-0 top-0 flex h-16 items-center justify-between pl-5 pr-3">
         <Logo size={22} />
         <button
           type="button"
           onClick={openFilters}
           aria-label={'Filters: ' + summary}
-          className="ts-press inline-flex h-11 cursor-pointer items-center gap-1.5 border-0 bg-transparent pl-[14px] pr-2 text-sm font-bold text-[color:var(--on-photo)]"
+          className="ts-press inline-flex h-11 cursor-pointer items-center gap-1.5 border-0 bg-transparent pl-[14px] pr-2 text-sm font-bold text-on-photo"
         >
           <span>{summary}</span>
           <CaretDown size={14} weight="bold" aria-hidden />

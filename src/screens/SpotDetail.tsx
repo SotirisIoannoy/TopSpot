@@ -5,11 +5,12 @@ import { ArrowLeft, Check, Flag, Star } from '@phosphor-icons/react';
 import type { SwipeAction } from '../data/types';
 import { Bar } from '../components/Bar';
 import { Button } from '../components/Button';
-import { Scene } from '../components/Scene';
+import { Photo } from '../components/Photo';
 import { deckControl } from '../components/SwipeDeck';
 import { sheetMotion } from '../components/motion';
 import { useDialog } from '../components/useDialog';
 import { matchOf, whyPicked } from '../lib/recommender';
+import { SIZES_FULL } from '../lib/photo';
 import { ratingOf } from '../lib/leaderboard';
 import { SEASON_NOTE } from '../lib/season';
 import { useApp } from '../state/AppState';
@@ -70,27 +71,28 @@ export function SpotDetail({ id }: { id: string }) {
       className="scroll absolute inset-0 z-30 bg-bg outline-none"
       {...sheetMotion}
     >
-      <div className="relative h-[380px]" data-theme="dark">
-        <Scene spot={s} />
+      {/* Shorter on short phones, so the distance and name stay in the first view. */}
+      <div className="relative h-[clamp(300px,46dvh,380px)]" data-theme="dark">
+        <Photo spot={s} sizes={SIZES_FULL} priority="high" credit="bottom" />
         <button
           type="button"
           aria-label="Back"
           onClick={close}
-          className="ts-press ts-press-sm absolute left-4 top-4 grid h-11 w-11 cursor-pointer place-items-center rounded-full border-0 bg-[#0a0a0a] text-white"
+          className="ts-press ts-press-sm absolute left-4 top-4 grid h-11 w-11 cursor-pointer place-items-center rounded-full border-0 bg-ink-black text-on-photo"
         >
           <ArrowLeft size={20} weight="bold" aria-hidden />
         </button>
       </div>
-      <div className="flex flex-col gap-[22px] px-5 pb-10 pt-6">
+      <div className="flex flex-col gap-6 px-5 pb-10 pt-6">
         <div className="flex flex-col">
           <span className="text-[48px] font-extrabold leading-[46px] tracking-[-0.03em] tabular-nums">{kmLabel}</span>
           <span className="mt-1 text-sm text-muted">{s.unit}</span>
-          <h2 className="mb-0 mt-[18px] text-[26px] font-extrabold leading-[30px] tracking-[-0.01em]">{s.name}</h2>
+          <h2 className="mb-0 mt-4 text-[26px] font-extrabold leading-[30px] tracking-[-0.01em]">{s.name}</h2>
           <span className="mt-0.5 text-[15px] text-muted">{s.latin}</span>
         </div>
 
         <div className="grid grid-cols-2 border-y border-line">
-          <div className="flex flex-col gap-0.5 border-r border-line py-[14px] pl-0 pr-3">
+          <div className="flex flex-col gap-0.5 border-r border-line py-4 pl-0 pr-4">
             {rt.n > 0 ? (
               <>
                 <span className="inline-flex items-center gap-1.5 text-2xl font-extrabold leading-7 tabular-nums">
@@ -106,7 +108,7 @@ export function SpotDetail({ id }: { id: string }) {
               </>
             )}
           </div>
-          <div className="flex min-w-0 flex-col gap-0.5 py-[14px] pl-[14px] pr-0">
+          <div className="flex min-w-0 flex-col gap-0.5 py-4 pl-4 pr-0">
             <span className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-muted">
               <Flag size={14} weight="fill" color="var(--accent-ink)" aria-hidden />
               first explorer
@@ -116,14 +118,16 @@ export function SpotDetail({ id }: { id: string }) {
           </div>
         </div>
 
-        <div className="flex flex-col gap-2.5 rounded-card bg-accent-tint p-[18px] text-accent-deep">
+        <div className="flex flex-col gap-3 rounded-card bg-accent-tint p-5 text-accent-deep">
           <strong className="text-[36px] font-extrabold leading-9 tabular-nums">{matchPct}% match</strong>
           <Bar pct={matchPct} className="h-2 bg-bg" delay={200} />
           <span className="text-[15px] leading-[21px]">{whyPicked(state.taste, s.vibe)}</span>
         </div>
 
-        <p className="m-0 text-base leading-6">{s.desc}</p>
-        <span className="text-sm font-semibold text-muted">{SEASON_NOTE[s.cat]}</span>
+        <div className="flex flex-col gap-2">
+          <p className="m-0 text-pretty text-base leading-6">{s.desc}</p>
+          <p className="m-0 text-[15px] leading-[22px] text-muted">{SEASON_NOTE[s.cat]}</p>
+        </div>
 
         {verify === 'checking' && (
           <div role="status" className="ts-searching rounded-card bg-sunk p-4 text-[15px] font-semibold">
@@ -138,7 +142,7 @@ export function SpotDetail({ id }: { id: string }) {
         )}
 
         {inBeen && !mine && verify !== 'checking' && (
-          <div role="group" aria-label="Rate this spot" className="flex flex-col gap-2.5 rounded-card border border-line bg-surface p-[18px]">
+          <div role="group" aria-label="Rate this spot" className="flex flex-col gap-3 rounded-card border border-line bg-surface p-5">
             <strong className="text-[17px] font-extrabold">you're here. how is it?</strong>
             <div className="flex gap-1" onMouseLeave={() => setHover(0)}>
               {[1, 2, 3, 4, 5].map((n) => (
@@ -148,6 +152,7 @@ export function SpotDetail({ id }: { id: string }) {
                   aria-label={'Rate ' + n + (n === 1 ? ' star' : ' stars')}
                   onClick={() => { dispatch({ type: 'rate', id: s.id, stars: n }); setHover(0); }}
                   onMouseEnter={() => setHover(n)}
+                  onPointerDown={() => setHover(n)}
                   onFocus={() => setHover(n)}
                   className="ts-star grid h-[52px] w-[52px] cursor-pointer place-items-center border-0 bg-transparent p-0 text-golden"
                 >

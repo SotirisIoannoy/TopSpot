@@ -22,6 +22,10 @@ export default {
         'accent-deep': v('accent-deep'),
         golden: v('golden'),
         'on-golden': v('on-golden'),
+        'ink-black': v('ink-black'),
+        'on-photo': v('on-photo'),
+        'on-photo-muted': v('on-photo-muted'),
+        'on-accent-muted': v('on-accent-muted'),
       },
       fontFamily: {
         sans: ['Commissioner', '"Segoe UI"', 'system-ui', 'sans-serif'],

@@ -2,7 +2,7 @@ import { Check, ListBullets, MapTrifold } from '@phosphor-icons/react';
 import { CITIES } from '../data/spots';
 import { GreeceMap, mapPos } from '../components/GreeceMap';
 import { Page } from '../components/Page';
-import { Scene } from '../components/Scene';
+import { Photo } from '../components/Photo';
 import { UnderlineTabs } from '../components/Tabs';
 import { useApp } from '../state/AppState';
 import { place } from '../state/derived';
@@ -26,7 +26,7 @@ export function Saved() {
         aria-label={label}
         aria-pressed={sel ? 'true' : 'false'}
         onClick={() => setView(v)}
-        className="ts-press ts-press-sm grid h-[38px] w-11 cursor-pointer place-items-center rounded-full border-0"
+        className="ts-press ts-press-sm grid h-11 w-11 cursor-pointer place-items-center rounded-full border-0"
         style={{ background: sel ? 'var(--surface)' : 'rgba(0,0,0,0)', color: sel ? 'var(--ink)' : 'var(--ink-muted)' }}
       >
         <Icon size={18} weight="bold" aria-hidden />
@@ -39,7 +39,7 @@ export function Saved() {
       <div className="ts-enter flex flex-col gap-5 px-5 pb-8 pt-6">
         <div className="flex items-center justify-between">
           <h1 className="m-0 text-[32px] font-extrabold leading-9 tracking-[-0.02em]">saved</h1>
-          <div role="group" aria-label="View" className="flex gap-0.5 rounded-full bg-sunk p-[3px]">
+          <div role="group" aria-label="View" data-coach-target className="flex gap-0.5 rounded-full bg-sunk p-[3px]">
             {toggle('list', 'Show as list', ListBullets)}
             {toggle('map', 'Show on map', MapTrifold)}
           </div>
@@ -69,7 +69,7 @@ function SavedList() {
       {list.length === 0 && (
         <div className="flex flex-col gap-2 py-10">
           <strong className="text-[22px] font-extrabold leading-[26px]">{EMPTY[state.savedTab][0]}</strong>
-          <span className="max-w-[32ch] text-[15px] leading-[22px] text-muted">{EMPTY[state.savedTab][1]}</span>
+          <span className="max-w-[32ch] text-pretty text-[15px] leading-[22px] text-muted">{EMPTY[state.savedTab][1]}</span>
         </div>
       )}
       <div className="grid grid-cols-2 gap-2.5">
@@ -82,10 +82,10 @@ function SavedList() {
             onClick={() => dispatch({ type: 'openDetail', id: spot.id })}
             className="ts-press relative h-[220px] cursor-pointer overflow-hidden rounded-card border-0 p-0 text-left"
           >
-            <Scene spot={spot} />
-            <span className="absolute inset-x-0 bottom-0 flex flex-col px-3 pb-3 pt-10 text-white" style={{ background: 'linear-gradient(to top, var(--scrim), rgba(0,0,0,0))' }}>
+            <Photo spot={spot} sizes="(min-width: 520px) 170px, calc(50vw - 25px)" />
+            <span className="ts-scrim-tile ts-on-photo absolute inset-x-0 bottom-0 flex flex-col px-3 pb-3 pt-12 text-on-photo">
               <strong className="text-2xl font-extrabold leading-[26px] tabular-nums">{kmLabel}</strong>
-              <span className="text-xs leading-4 text-[#d4d4cf]">{spot.unit}</span>
+              <span className="text-xs leading-4 text-on-photo-muted">{spot.unit}</span>
               <span className="mt-1.5 text-[13px] font-bold leading-[17px]">{spot.name}</span>
             </span>
             {state.been.includes(spot.id) && (
@@ -105,7 +105,7 @@ function Legend({ color, ring, label }: { color?: string; ring?: boolean; label:
     <span className="inline-flex items-center gap-1.5">
       <span
         className="box-border h-3 w-3 rounded-full"
-        style={ring ? { border: '2px solid var(--ink)' } : { background: color, boxShadow: color === 'var(--ink)' ? 'inset 0 0 0 2px var(--golden)' : undefined }}
+        style={ring ? { border: '2px solid var(--ink)' } : { background: color, boxShadow: color === 'var(--ink-black)' ? 'inset 0 0 0 2px var(--golden)' : undefined }}
       />
       {label}
     </span>
@@ -121,11 +121,11 @@ function SavedMap() {
   const selPlaced = sel ? place(sel, state.city) : null;
 
   return (
-    <div className="ts-fade flex flex-col gap-[14px]">
-      <div className="flex flex-wrap gap-[14px] text-[13px] font-semibold text-muted">
+    <div className="ts-fade flex flex-col gap-3">
+      <div className="flex flex-wrap gap-x-4 gap-y-2 text-[13px] font-semibold text-muted">
         <Legend color="var(--golden)" label="must-visit" />
         <Legend color="var(--accent)" label="liked" />
-        <Legend color="var(--ink)" label="been" />
+        <Legend color="var(--ink-black)" label="been" />
         <Legend ring label={state.city} />
       </div>
       <GreeceMap>
@@ -151,14 +151,14 @@ function SavedMap() {
               style={{
                 ...mapPos(s.lat, s.lng), width: size, height: size, margin: `${-size / 2}px 0 0 ${-size / 2}px`,
                 border: '2px solid ' + (been ? 'var(--golden)' : isSel ? 'var(--ink)' : 'var(--bg)'),
-                background: been ? 'var(--ink)' : must ? 'var(--golden)' : 'var(--accent)',
+                background: been ? 'var(--ink-black)' : must ? 'var(--golden)' : 'var(--accent)',
                 zIndex: isSel ? 3 : been ? 2 : 1,
               }}
             />
           );
         })}
         {ids.length === 0 && (
-          <div className="absolute inset-x-4 bottom-4 rounded-field bg-surface p-[14px] text-sm leading-5">
+          <div className="absolute inset-x-4 bottom-4 rounded-field bg-surface p-4 text-sm leading-5">
             Pins show up here when you like, save or stamp a spot.
           </div>
         )}
@@ -167,13 +167,13 @@ function SavedMap() {
         <button
           type="button"
           onClick={() => dispatch({ type: 'openDetail', id: selPlaced.spot.id })}
-          className="ts-enter ts-press grid cursor-pointer grid-cols-[72px_minmax(0,1fr)_auto] items-center gap-[14px] rounded-card border border-line bg-surface p-2.5 text-left text-ink"
+          className="ts-enter ts-press grid cursor-pointer grid-cols-[72px_minmax(0,1fr)_auto] items-center gap-3 rounded-card border border-line bg-surface p-3 text-left text-ink"
         >
-          <span className="relative block h-[72px] w-[72px] overflow-hidden rounded-field"><Scene spot={selPlaced.spot} /></span>
+          <span className="relative block h-[72px] w-[72px] overflow-hidden rounded-field"><Photo spot={selPlaced.spot} sizes="72px" /></span>
           <span className="flex min-w-0 flex-col">
             <strong className="text-xl font-extrabold leading-[22px] tabular-nums">{selPlaced.kmLabel}</strong>
-            <span className="text-xs text-muted">{selPlaced.spot.unit}</span>
-            <span className="mt-1 truncate text-sm font-bold">{selPlaced.spot.name}</span>
+            <span className="text-xs leading-4 text-muted">{selPlaced.spot.unit}</span>
+            <span className="mt-1 line-clamp-2 text-sm font-semibold leading-[18px]">{selPlaced.spot.name}</span>
           </span>
           <span className="pr-1.5 text-[13px] font-bold text-accent-ink">open</span>
         </button>

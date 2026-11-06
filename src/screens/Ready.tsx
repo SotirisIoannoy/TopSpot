@@ -11,7 +11,7 @@ export function Ready() {
     <div className="ts-enter absolute inset-0 flex flex-col gap-7 bg-bg px-6 pb-9 pt-7">
       <Logo size={26} />
       <div className="mt-10 flex flex-col gap-2.5">
-        <h1 className="m-0 text-[40px] font-extrabold leading-[42px] tracking-[-0.02em]">this is your taste so far.</h1>
+        <h1 className="m-0 text-balance text-[40px] font-extrabold leading-[42px] tracking-[-0.02em]">this is your taste so far.</h1>
         <p className="m-0 text-[15px] leading-[22px] text-muted">From your 10 swipes. It keeps moving with every swipe after this one.</p>
       </div>
       <TasteTop taste={state.taste} />

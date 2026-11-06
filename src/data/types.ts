@@ -30,6 +30,8 @@ export interface Spot {
   explorer: { handle: string; when: string };
   /** True for spots the user added in this session. */
   mine?: boolean;
+  /** Photo id in src/data/photos.ts when it is not the spot id (uploads use a viewfinder photo). */
+  photo?: string;
 }
 
 export type SwipeAction = 'like' | 'nope' | 'must';

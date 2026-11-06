@@ -24,7 +24,7 @@ export function Sheet({ title, onClose, children }: { title: string; onClose: ()
         aria-modal="true"
         aria-label={title.charAt(0).toUpperCase() + title.slice(1)}
         tabIndex={-1}
-        className="absolute inset-x-0 bottom-0 flex flex-col gap-[22px] rounded-t-card bg-surface px-5 pb-7 pt-6 outline-none"
+        className="absolute inset-x-0 bottom-0 flex flex-col gap-6 rounded-t-card bg-surface px-5 pb-7 pt-6 outline-none"
         {...sheetMotion}
       >
         <div className="flex items-center justify-between">

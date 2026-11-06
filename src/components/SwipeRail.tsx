@@ -27,8 +27,13 @@ interface RailProps {
 /** The swipe buttons in a column on the right edge: undo, nope, must, like. */
 export function SwipeRail({ onSwipe, onUndo, undoDisabled }: RailProps) {
   return (
-    <div className="absolute bottom-6 right-4 flex flex-col items-center gap-[14px]">
-      {onUndo && <SwipeActionButton action="undo" onClick={onUndo} disabled={undoDisabled} />}
+    <div className="absolute bottom-6 right-4 flex flex-col items-center gap-3">
+      {/* 16px under undo (4 more than between the verdicts): undo is not a verdict. */}
+      {onUndo && (
+        <div className="mb-1 flex">
+          <SwipeActionButton action="undo" onClick={onUndo} disabled={undoDisabled} />
+        </div>
+      )}
       <SwipeActionButton action="nope" onClick={() => onSwipe('nope')} />
       <SwipeActionButton action="must" onClick={() => onSwipe('must')} />
       <SwipeActionButton action="like" onClick={() => onSwipe('like')} />

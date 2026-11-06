@@ -1,10 +1,9 @@
 import { useId, type ReactNode } from 'react';
 import type { Spot, TimeOfDay } from '../data/types';
-import { PHOTOS } from '../data/photos';
 
 // Postcard illustration for a spot, ported from docs/prototype/Scene.dc.html. The light
-// comes from `time`, the landscape from `cat`, plus a ruin or still water. When the spot has
-// a real photo in src/data/photos.ts, that is shown instead.
+// comes from `time`, the landscape from `cat`, plus a ruin or still water. Spot photos go
+// through <Photo>, which draws this postcard when there is no photo or it fails to load.
 
 const PALETTES: Record<TimeOfDay, Record<string, string>> = {
   golden: { skyTop: '#e9875a', skyBot: '#f9d9a6', sun: '#fff1cf', sea: '#2f5d9e', foam: '#f6e7cc', sand: '#e7bf8c', sandDeep: '#c9915d', far: '#b97a5c', mid: '#7f4a3c', near: '#3f2426', stone: '#f6dfba', snow: '#fff4e2', window: '#ffd27a' },
@@ -19,7 +18,7 @@ const SUN: Record<TimeOfDay, { x: number; y: number; r: number }> = {
   blue: { x: 92, y: 110, r: 12 },
 };
 
-export type SceneSpot = Pick<Spot, 'cat' | 'time' | 'ruin' | 'water'> & { id?: string; vibe?: Partial<Spot['vibe']> };
+export type SceneSpot = Pick<Spot, 'cat' | 'time' | 'ruin' | 'water'> & { id?: string; photo?: string; vibe?: Partial<Spot['vibe']> };
 
 const layer = { position: 'absolute', inset: 0, width: '100%', height: '100%' } as const;
 
@@ -34,11 +33,6 @@ function Layer({ children }: { children: ReactNode }) {
 /** Fills its parent. */
 export function Scene({ spot }: { spot: SceneSpot }) {
   const gid = 'sky-' + useId().replace(/[^A-Za-z0-9_-]/g, '');
-  const photo = spot.id ? PHOTOS[spot.id] : undefined;
-  if (photo) {
-    return <img src={photo} alt="" aria-hidden className="absolute inset-0 h-full w-full object-cover" draggable={false} />;
-  }
-
   const time: TimeOfDay = PALETTES[spot.time] ? spot.time : 'day';
   const p = PALETTES[time];
   const sun = SUN[time];

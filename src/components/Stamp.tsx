@@ -1,6 +1,6 @@
 import type { CSSProperties } from 'react';
 import type { Spot } from '../data/types';
-import { Scene } from './Scene';
+import { Photo } from './Photo';
 
 /** Seeded tilt between -7 and 7 degrees, so each postmark sits a little crooked, always the same way. */
 export function stampTilt(id: string): number {
@@ -9,7 +9,7 @@ export function stampTilt(id: string): number {
   return (h % 15) - 7;
 }
 
-/** A passport stamp: the spot's postcard in a slightly rotated postmark circle, name and date under it. */
+/** A passport stamp: the spot's photo (or postcard) in a slightly rotated postmark circle, name and date under it. */
 export function Stamp({ spot, date, onOpen }: { spot: Spot; date: string; onOpen: () => void }) {
   return (
     <button
@@ -22,8 +22,8 @@ export function Stamp({ spot, date, onOpen }: { spot: Spot; date: string; onOpen
         className="ts-stamp box-border block h-24 w-24 rounded-full p-1"
         style={{ '--r': stampTilt(spot.id) + 'deg', border: '1.5px dashed var(--ink-muted)' } as CSSProperties}
       >
-        <span className="relative block h-full w-full overflow-hidden rounded-full" style={{ boxShadow: 'inset 0 0 0 3px var(--golden)' }}>
-          <Scene spot={spot} />
+        <span className="relative block h-full w-full overflow-hidden rounded-full">
+          <Photo spot={spot} sizes="88px" />
           <span className="absolute inset-0 rounded-full" style={{ boxShadow: 'inset 0 0 0 3px var(--golden)' }} />
         </span>
       </span>

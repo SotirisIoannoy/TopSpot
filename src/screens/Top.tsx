@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { Star } from '@phosphor-icons/react';
-import { Scene } from '../components/Scene';
+import { Photo } from '../components/Photo';
 import { UnderlineTabs } from '../components/Tabs';
 import { board, ratingOf, type BoardId } from '../lib/leaderboard';
 import { useApp } from '../state/AppState';
@@ -44,18 +44,19 @@ export function Top() {
             key={item.spot.id}
             type="button"
             onClick={() => dispatch({ type: 'openDetail', id: item.spot.id })}
-            className="ts-press grid cursor-pointer grid-cols-[28px_72px_minmax(0,1fr)_auto] items-center gap-[14px] border-0 bg-transparent p-0 text-left text-ink"
+            className="ts-press grid cursor-pointer grid-cols-[24px_72px_minmax(0,1fr)_auto] items-center gap-3 border-0 bg-transparent p-0 text-left text-ink"
           >
-            <span className="text-[22px] font-extrabold tabular-nums">{rank}</span>
-            <span className="relative block h-[72px] w-[72px] overflow-hidden rounded-field"><Scene spot={item.spot} /></span>
+            {/* Distance first and largest: the rank is a quiet muted number. */}
+            <span className="text-[15px] font-extrabold leading-5 tabular-nums text-muted">{rank}</span>
+            <span className="relative block h-[72px] w-[72px] overflow-hidden rounded-field"><Photo spot={item.spot} sizes="72px" /></span>
             <span className="flex min-w-0 flex-col">
-              <strong className="text-[17px] font-extrabold leading-5 tabular-nums">{item.kmLabel}</strong>
+              <strong className="text-xl font-extrabold leading-[22px] tabular-nums">{item.kmLabel}</strong>
               <span className="text-xs leading-4 text-muted">{item.spot.unit}</span>
-              <span className="mt-1 truncate text-sm font-semibold leading-[18px]">{item.spot.name}</span>
+              <span className="mt-1 line-clamp-2 text-sm font-semibold leading-[18px]">{item.spot.name}</span>
             </span>
             <span className="flex flex-col items-end gap-0.5 whitespace-nowrap">
-              <span className="inline-flex items-center gap-1 text-[17px] font-extrabold tabular-nums">
-                <Star size={15} weight="fill" color="var(--golden)" aria-hidden />
+              <span className="inline-flex items-center gap-1 text-[15px] font-extrabold leading-5 tabular-nums">
+                <Star size={14} weight="fill" color="var(--golden)" aria-hidden />
                 {stat}
               </span>
               <span className="text-xs tabular-nums text-muted">{sub}</span>

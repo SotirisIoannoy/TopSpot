@@ -342,7 +342,7 @@ The app is a single 390-wide mobile column. On a phone it fills `100dvh`; at 520
 
 **Structure.** Onboarding screens (splash, welcome, calibration, ready) are full-screen with no tab bar. In the app, a routed screen fills the space above a 72px tab bar; spot details and filters are layers above both. Tab screens scroll inside their own region (`.scroll`), the tab bar never scrolls.
 
-**Gutters and rhythm.** Tab screens and details use a 20px side gutter (`space-5`), onboarding uses 24px (`space-6`), photo overlays on Discover use 20px left and 16px right (the swipe rail). Vertical rhythm on tab screens: 24px between a title block and its controls, 32px between sections (profile), 24px between blocks on spot details, 16px between list rows, 10px between grid tiles. **Target:** the incumbent code uses off-scale values (14, 18, 22px) in many places; snap them to the 4px scale (12 or 16 for 14; 16 or 20 for 18; 24 for 22). `space-5` (20px) is in use everywhere and becomes a named token.
+**Gutters and rhythm.** Tab screens and details use a 20px side gutter (`space-5`), onboarding uses 24px (`space-6`), photo overlays on Discover use 20px left and 16px right (the swipe rail). Vertical rhythm on tab screens: 24px between a title block and its controls, 32px between sections (profile), 24px between blocks on spot details, 16px between list rows, 10px between grid tiles. Off-scale values (14, 18, 22px) are snapped to the 4px scale (12 or 16 for 14; 16 or 20 for 18; 24 for 22); `space-5` (20px) and `space-10` (40px) are named tokens.
 
 **Discover composition.** Photo fills the area above the tab bar. Header row (64px): wordmark left at 20px, filter text button right ("all greece ▾"). Info block bottom-left: inset 20px left, 28px bottom, 100px right so it never runs under the swipe rail. Swipe rail bottom-right: 16px from the right edge, 24px from the bottom, 14px gaps, top to bottom: undo, nope, must, like.
 
@@ -386,15 +386,15 @@ Minimal at rest, playful when touched.
 - **Focus:** 2px Aegean Ink outline at 3px offset, instant.
 
 ### Swipe actions (signature component)
-Solid discs laid on the photo: like 64px blue with a 28px filled heart, must 52px yellow with a 22px filled star, nope 52px black with a 1.5px inset white ring (70%) and a 22px bold X, undo transparent with a 22px bold counter-clockwise arrow. Press scales to 0.86 (80 ms) and springs back over 400 ms on the overshoot curve. On fine pointers only: the X turns 90°, the heart beats (700 ms), the star wiggles (500 ms), undo winds back 70°. **Target:** undo grows to a 44px disc on `rgba(10,10,10,.55)` so it stays visible on bright photos and meets the 44px touch minimum.
+Solid discs laid on the photo: like 64px blue with a 28px filled heart, must 52px yellow with a 22px filled star, nope 52px black with a 1.5px inset white ring (70%) and a 22px bold X, undo a 44px disc on `rgba(10,10,10,.55)` with a 22px bold counter-clockwise arrow (visible on bright photos, 44px to hit). The rail has 12px between the verdict discs and 16px under undo, which is not a verdict. Press scales to 0.86 (80 ms) and springs back over 400 ms on the overshoot curve. On fine pointers only: the X turns 90°, the heart beats (700 ms), the star wiggles (500 ms), undo winds back 70°.
 
 ### Swipe card and deck
 The card follows the finger 1:1 (Framer Motion drag, no momentum). Physics, as implemented in `src/components/SwipeDeck.tsx`:
 - **Commit threshold:** 110px horizontally (like right, nope left) or 110px up for must (only while |x| < 130).
 - **Flick:** a release faster than 500 px/s (measured over the last 100 ms of samples) commits even below the threshold, as long as the card travelled at least 30px in that direction. A pause before lifting reads as "deciding" and springs back.
-- **Rotation:** x / 16 degrees while dragging (reduced motion: none). **Target:** clamp to ±12° as the design system states.
+- **Rotation:** x / 16 degrees while dragging, clamped to ±12° (reduced motion: none); a like or nope fly-out turns on to ±18°.
 - **Drag stamps:** LIKE (blue, −10°, top-left at 132px), NOPE (black with white border, +10°, top-right), MUST (yellow, −4°, centred at 34% height); opacity = distance / 110, MUST only while the drag is mostly upward.
-- **Fly out:** 420 ms to the exit point (like x +520 y +80, nope x −520 y +80, must x × 0.5 y −900) on `cubic-bezier(.4, 0, .6, 1)`, opacity to 0 ease-in over the same 420 ms, radius to 24px in 150 ms. The swipe commits only when the card is fully gone.
+- **Fly out:** 420 ms to the exit point (like x +520 y +80, nope x −520 y +80, must x × 0.5 y −900) on `cubic-bezier(.4, 0, .6, 1)` for a button swipe (starts from rest) and `cubic-bezier(.2, .7, .4, 1)` for a released drag (starts at finger speed, no seam); opacity holds at 1 for the first half and falls to 0 linearly in the second, so a photo never ghosts over the next one; radius to 24px in 150 ms. The swipe commits only when the card is fully gone.
 - **Lock:** no new swipe until 140 ms after commit; the next card is promoted before paint so it never jumps.
 - **Spring home:** below threshold, x and y return on a spring (stiffness 300, damping 25) seeded with the finger's release velocity.
 - **Undo:** the last card flies back in from the side it left on the same spring, opacity 0 → 1 in 200 ms on `cubic-bezier(.23, 1, .32, 1)`; input is locked only for the first 200 ms.
@@ -407,14 +407,14 @@ Every image of a spot is one `Photo` primitive: a box with a fixed size and the 
 A single quiet line, "sample photo {author} · {licence} · cropped" with a small up-right arrow, in Credit type (11/14 500): white at 85% over a short scrim at the bottom-right of a hero photo (top-right when the bottom carries a badge), or `ink-muted` below the button on the welcome screen. "sample photo" doubles as the sample-data label, since the first explorer shown on a spot did not take its photo. The whole line is one link to the Wikimedia Commons file page, with a 44px tall hit area. It is the only element in the app below 12px besides tab labels.
 
 ### Chips
-- **Style:** pill, 1px `line` border, transparent, Label Small (14px 600). **Target height:** 36px with 8px gaps and a hit area extended to 44px (incumbent: 34px, 6px gaps).
+- **Style:** pill, 1px `line` border, transparent, Label Small (14px 600). 36px tall with 8px gaps; an invisible `::before` extends the hit area to 44px.
 - **Selected:** bone fill, black text, bone border (`aria-pressed="true"`). Press scales to 0.92.
 
 ### Tabs (underline)
 Leaderboards and saved lists: 44px tall text tabs (15px 700, tabular numbers for counts), 20px apart, on a 1px `line` baseline; the selected tab is ink with a 3px Aegean Blue underline, others are `ink-muted`.
 
 ### Segmented toggle
-List / map on Saved: a `surface-sunk` pill track with 3px padding holding two 44px icon buttons; the selected one is a `surface` pill with an ink icon. **Target:** 44px tall segments (incumbent 38px).
+List / map on Saved: a `surface-sunk` pill track with 3px padding holding two 44px icon buttons; the selected one is a `surface` pill with an ink icon. Segments are 44 × 44px, the track 50px tall. The coach mark measures the real toggle (`data-coach-target`) for its ring.
 
 ### Inputs
 48px tall, `surface` fill, 1px `line` border, `rounded.field`, 16px text (prevents iOS zoom), muted placeholder, Aegean Ink caret, focus ring as buttons. Help text in Meta muted under the field.
@@ -426,13 +426,13 @@ Bottom sheets (filters) slide up from 100% in 340 ms on the iOS drawer curve `cu
 72px tall, `ink-black` ground, 1px `line` top edge, five equal columns: discover (compass), top (trophy), add a spot (camera, as a 52 × 36 pill), saved (bookmark), you (user). Icons 24px, Fill when active and Bold otherwise; labels 11px 700; active is ink, inactive is `ink-muted`. The add pill is bone with a black icon, and Aegean Blue with a white icon while on the add screen. Press scales to 0.92. The prototype keeps the tab bar opaque below the photo on Discover (the design-system README describes it on top of the photo; the prototype wins).
 
 ### Match panel
-`aegean-tint` fill, `aegean-deep` text, 24px corners, 20px padding (incumbent 18px): "76% match" in 800 tabular, an 8px Aegean Blue bar on a black track filling from the left after 200 ms, and one plain sentence about the user's taste.
+`aegean-tint` fill, `aegean-deep` text, 24px corners, 20px padding: "76% match" in 800 tabular, an 8px Aegean Blue bar on a black track filling from the left after 200 ms, and one plain sentence about the user's taste.
 
 ### Spot passport
 The Aegean Blue card on "you": stamp count in Numeral XL, regional units covered "n / 74" right-aligned, a 6px white progress bar on 28% white, and one sentence in `on-accent-muted`. Below it, the stamps grid (three columns, 10px column gap, 24px row gap) with an empty "your first stamp" / "next stamp" slot. A new stamp lands with a 420 ms scale 1.35 → 0.96 → 1 settle.
 
 ### Map
-Greece in `#2a2a2a` land on `#111318` sea with `#3a3a3a` coasts, 350:420 aspect, 24px corners. Pins: must yellow, liked blue, been black with a yellow ring, home city a ring. 18px pins, 26px when selected, with a 2px ground-coloured border. **Target:** each pin gets an invisible 44px hit area, and "been" renders as `ink-black` with a sun-yellow ring (the incumbent uses `ink`, which is off-white on dark).
+Greece in `#2a2a2a` land on `#111318` sea with `#3a3a3a` coasts, 350:420 aspect, 24px corners. Pins: must yellow, liked blue, been black with a yellow ring, home city a ring. 18px pins, 26px when selected, with a 2px ground-coloured border. Each pin has an invisible 44px hit area; "been" is `ink-black` with a sun-yellow ring in both themes.
 
 ### Coach mark
 First visit to Saved: the real list/map toggle is ringed in 2px white with a 2000px black 78% spread around it; a 264px `surface` bubble with a 16px rotated-square pointer sits below with a title, one sentence and two small buttons ("got it" ghost, "show the map" primary). Fades in for 260 ms after a 320 ms delay so it lands on the settled page.

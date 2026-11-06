@@ -4,7 +4,8 @@ import {
   type AnimationPlaybackControls, type MotionValue,
 } from 'framer-motion';
 import type { Spot, SwipeAction } from '../data/types';
-import { Scene } from './Scene';
+import { Photo } from './Photo';
+import { SIZES_FULL } from '../lib/photo';
 import { SwipeRail } from './SwipeRail';
 
 // Full-screen swipe deck, ported from fly() and the pointer handlers in Main.dc.html.
@@ -20,7 +21,14 @@ export interface DeckCard {
 const THRESHOLD = 110;
 const FLY_MS = 420;
 const SETTLE_MS = 140;
-const FLY = { duration: FLY_MS / 1000, ease: [0.4, 0, 0.6, 1] as const };
+/**
+ * A button swipe starts from rest, so it eases in and out. A released drag is already moving:
+ * it eases out, starting at about the finger's speed, so there is no seam where the finger let go.
+ */
+const FLY_EASE = { button: [0.4, 0, 0.6, 1], gesture: [0.2, 0.7, 0.4, 1] } as const;
+/** Rotation while dragging, in degrees (design system: up to 12); the fly-out ends at 18. */
+const MAX_TILT = 12;
+const EXIT_TILT = 18;
 /** Release below the threshold: a spring that keeps the finger's velocity (design system: ~300 / ~25). */
 const SPRING = { type: 'spring', stiffness: 300, damping: 25 } as const;
 /** A quick flick counts even when it travels less than the threshold. */
@@ -68,8 +76,10 @@ export function SwipeDeck({ top, next, onSwipe, onTap, onUndo, undoDisabled, las
   const opacity = useMotionValue(1);
   const radius = useMotionValue(0);
   const reduced = useReducedMotion();
+  // Rotation follows the finger up to 12 degrees; `tilt` adds the rest during a fly-out.
   // Reduced motion: the card slides off without rotating.
-  const rotate = useTransform(x, (v) => (reduced ? 0 : v / 16));
+  const tilt = useMotionValue(0);
+  const rotate = useTransform([x, tilt], ([v, t]: number[]) => (reduced ? 0 : Math.max(-MAX_TILT, Math.min(MAX_TILT, v / 16)) + t));
   const prog = useTransform([x, y], ([a, b]: number[]) => Math.min(1, (Math.abs(a) + Math.abs(b)) / 160));
   const [phase, setPhase] = useState<'idle' | 'drag' | 'fly'>('idle');
   const [locked, setLocked] = useState(false);
@@ -98,6 +108,7 @@ export function SwipeDeck({ top, next, onSwipe, onTap, onUndo, undoDisabled, las
       const from = EXIT[back.action];
       x.set(from.x);
       y.set(from.y);
+      tilt.set(0);
       opacity.set(0);
       radius.set(24);
       setPhase('fly');
@@ -120,9 +131,10 @@ export function SwipeDeck({ top, next, onSwipe, onTap, onUndo, undoDisabled, las
     }
     x.set(0);
     y.set(0);
+    tilt.set(0);
     opacity.set(1);
     radius.set(0);
-  }, [topId, x, y, opacity, radius]);
+  }, [topId, x, y, tilt, opacity, radius]);
 
   const undo = () => {
     if (busy.current || !onUndo) return;
@@ -145,7 +157,7 @@ export function SwipeDeck({ top, next, onSwipe, onTap, onUndo, undoDisabled, las
   }, [undoTick]);
 
   const fly = useCallback(
-    (action: SwipeAction) => {
+    (action: SwipeAction, source: 'button' | 'gesture' = 'button') => {
       if (!top || busy.current) return;
       busy.current = true;
       setLocked(true);
@@ -155,11 +167,17 @@ export function SwipeDeck({ top, next, onSwipe, onTap, onUndo, undoDisabled, las
       const target = action === 'must' ? { x: dx * 0.5, y: EXIT.must.y } : { x: EXIT[action].x, y: dy + EXIT[action].y };
       stopAll();
       animate(radius, 24, { duration: 0.15, ease: 'easeOut' });
+      const curve = { duration: FLY_MS / 1000, ease: FLY_EASE[source] };
+      // Like and nope turn on towards 18 degrees; must keeps the tilt it had.
+      const side = Math.sign(target.x);
       const anims = [
-        animate(x, target.x, FLY),
-        animate(y, target.y, FLY),
-        animate(opacity, 0, { duration: FLY_MS / 1000, ease: 'easeIn' }),
+        animate(x, target.x, curve),
+        animate(y, target.y, curve),
+        // Solid until it is mostly gone, so a half-transparent photo never ghosts over the next one.
+        animate(opacity, [1, 1, 0], { duration: FLY_MS / 1000, times: [0, 0.5, 1], ease: 'linear' }),
       ];
+      const dragTilt = Math.max(-MAX_TILT, Math.min(MAX_TILT, dx / 16));
+      if (action !== 'must' && side !== 0) anims.push(animate(tilt, side * EXIT_TILT - dragTilt, curve));
       running.current = anims;
       const id = top.spot.id;
       // Commit only once the card is fully off screen, so no late frame can move the next card.
@@ -175,7 +193,7 @@ export function SwipeDeck({ top, next, onSwipe, onTap, onUndo, undoDisabled, las
         );
       });
     },
-    [top, x, y, opacity, radius, onSwipe],
+    [top, x, y, tilt, opacity, radius, onSwipe],
   );
 
   useEffect(() => {
@@ -189,9 +207,9 @@ export function SwipeDeck({ top, next, onSwipe, onTap, onUndo, undoDisabled, las
     samples.current.push({ t: performance.now(), x: dx, y: dy });
     const { x: vx, y: vy } = releaseVelocity(samples.current);
     const sideways = Math.abs(vx) >= Math.abs(vy);
-    if (dx > THRESHOLD || (sideways && vx > FLICK_VELOCITY && dx > FLICK_MIN)) fly('like');
-    else if (dx < -THRESHOLD || (sideways && vx < -FLICK_VELOCITY && dx < -FLICK_MIN)) fly('nope');
-    else if (Math.abs(dx) < 130 && (dy < -THRESHOLD || (!sideways && vy < -FLICK_VELOCITY && dy < -FLICK_MIN))) fly('must');
+    if (dx > THRESHOLD || (sideways && vx > FLICK_VELOCITY && dx > FLICK_MIN)) fly('like', 'gesture');
+    else if (dx < -THRESHOLD || (sideways && vx < -FLICK_VELOCITY && dx < -FLICK_MIN)) fly('nope', 'gesture');
+    else if (Math.abs(dx) < 130 && (dy < -THRESHOLD || (!sideways && vy < -FLICK_VELOCITY && dy < -FLICK_MIN))) fly('must', 'gesture');
     else {
       setPhase('idle');
       stopAll();
@@ -237,7 +255,7 @@ export function SwipeDeck({ top, next, onSwipe, onTap, onUndo, undoDisabled, las
           <TopCardFace card={top} x={x} y={y} />
         </motion.div>
       )}
-      {top && <SwipeRail onSwipe={fly} onUndo={onUndo ? undo : undefined} undoDisabled={undoDisabled} />}
+      {top && <SwipeRail onSwipe={(a) => fly(a)} onUndo={onUndo ? undo : undefined} undoDisabled={undoDisabled} />}
     </>
   );
 }
@@ -247,8 +265,8 @@ function NextCard({ card, prog }: { card: DeckCard; prog: MotionValue<number> })
   const dim = useTransform(prog, (p) => 0.45 * (1 - p));
   return (
     <motion.div className="absolute inset-0 overflow-hidden rounded-card" style={{ scale }}>
-      <Scene spot={card.spot} />
-      <motion.div className="absolute inset-0 bg-[#0a0a0a]" style={{ opacity: dim }} />
+      <Photo spot={card.spot} sizes={SIZES_FULL} priority="eager" />
+      <motion.div className="absolute inset-0 bg-ink-black" style={{ opacity: dim }} />
     </motion.div>
   );
 }
@@ -262,17 +280,14 @@ function TopCardFace({ card, x, y }: { card: DeckCard; x: MotionValue<number>; y
   const s = card.spot;
   return (
     <>
-      <Scene spot={s} />
-      <div className="pointer-events-none absolute inset-x-0 top-0 h-[120px]" style={{ background: 'linear-gradient(to bottom, var(--scrim), rgba(0,0,0,0))' }} />
-      <div
-        className="pointer-events-none absolute inset-x-0 bottom-0 h-[52%]"
-        style={{ background: 'linear-gradient(to top, var(--scrim) 0%, var(--scrim) 34%, rgba(0,0,0,0) 100%)' }}
-      />
-      <div className="pointer-events-none absolute bottom-7 left-5 right-[100px] flex flex-col text-[color:var(--on-photo)]">
+      <Photo spot={s} sizes={SIZES_FULL} priority="high" />
+      <div className="ts-scrim-card-top pointer-events-none absolute inset-x-0 top-0 h-[140px]" />
+      <div className="ts-scrim-card-bottom pointer-events-none absolute inset-x-0 bottom-0 h-[62%]" />
+      <div className="ts-on-photo pointer-events-none absolute bottom-7 left-5 right-[100px] flex flex-col text-on-photo">
         <span className="text-[56px] font-extrabold leading-[52px] tracking-[-0.03em] tabular-nums">{card.kmLabel}</span>
-        <span className="mt-1 text-[13px] font-medium leading-[18px] text-[#d4d4cf]">{s.unit}</span>
-        <h2 className="mt-[18px] text-[22px] font-extrabold leading-[26px] tracking-[-0.01em]">{s.name}</h2>
-        <span className="mt-0.5 text-[14px] leading-5 text-[#d4d4cf]">{s.latin}</span>
+        <span className="mt-1 text-[13px] font-medium leading-[18px] text-on-photo-muted">{s.unit}</span>
+        <h2 className="mt-4 text-[22px] font-extrabold leading-[26px] tracking-[-0.01em]">{s.name}</h2>
+        <span className="mt-0.5 text-[14px] leading-5 text-on-photo-muted">{s.latin}</span>
       </div>
       <motion.div
         className={stampBase + ' left-5 top-[132px] border-[3px] border-accent bg-accent text-white'}
@@ -281,7 +296,7 @@ function TopCardFace({ card, x, y }: { card: DeckCard; x: MotionValue<number>; y
         LIKE
       </motion.div>
       <motion.div
-        className={stampBase + ' right-5 top-[132px] border-[3px] border-white bg-[#0a0a0a] text-white'}
+        className={stampBase + ' right-5 top-[132px] border-[3px] border-white bg-ink-black text-white'}
         style={{ opacity: nopeOp, rotate: 10 }}
       >
         NOPE

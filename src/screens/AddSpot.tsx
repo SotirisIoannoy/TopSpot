@@ -5,7 +5,9 @@ import { AXIS_LABEL, CATEGORY_LABEL, GPS_FIXES, GPS_SIMULATION, VIEWFINDER } fro
 import { Button } from '../components/Button';
 import { Chip, Chips } from '../components/Chip';
 import { Page } from '../components/Page';
-import { Scene } from '../components/Scene';
+import { Photo } from '../components/Photo';
+import { VIEWFINDER_PHOTOS } from '../data/photos';
+import { SIZES_FULL } from '../lib/photo';
 import { formatCoord } from '../lib/geo';
 import { useApp } from '../state/AppState';
 import { makeUpload, todayLabel } from '../state/store';
@@ -16,7 +18,9 @@ import { makeUpload, todayLabel } from '../state/store';
 function useUploadContext() {
   const { state } = useApp();
   const n = state.uploads.length;
-  return { fix: GPS_FIXES[n % GPS_FIXES.length], view: VIEWFINDER[n % VIEWFINDER.length] };
+  // The viewfinder photo goes with the GPS fix, by index.
+  const i = n % GPS_FIXES.length;
+  return { fix: GPS_FIXES[i], view: { ...VIEWFINDER[i % VIEWFINDER.length], photo: VIEWFINDER_PHOTOS[i % VIEWFINDER_PHOTOS.length] } };
 }
 
 export function AddSpot() {
@@ -53,23 +57,28 @@ function Camera() {
   const hint = locked ? 'point at the exact spot' : gps === 'error' ? 'no location, no photo' : 'hold on, locating you';
 
   return (
-    <div className="ts-fade absolute inset-0 overflow-hidden bg-[#0a0a0a] text-[color:var(--on-photo)]" data-theme="dark">
+    <div className="ts-fade absolute inset-0 overflow-hidden bg-ink-black text-on-photo" data-theme="dark">
       <div className="ts-drift absolute inset-0">
-        <Scene spot={view} />
+        {/* Out of focus while GPS searches; it finds focus the moment the location locks.
+            The layer reaches past the edges so the blur never shows a soft border. */}
+        <div className="ts-focus absolute -inset-4" data-gps={gps}>
+          <Photo spot={view} sizes={SIZES_FULL} priority="high" />
+        </div>
       </div>
+      <div className="pointer-events-none absolute inset-x-0 top-0 h-full" style={{ background: 'var(--scrim-camera-top)' }} />
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-full" style={{ background: 'var(--scrim-camera-bottom)' }} />
       <div
-        className="absolute inset-0"
-        style={{ background: 'linear-gradient(to bottom, rgba(0,0,0,0.55), rgba(0,0,0,0) 22%, rgba(0,0,0,0) 70%, rgba(0,0,0,0.7))' }}
-      />
-      <div className="pointer-events-none absolute left-1/2 top-[46%] h-[220px] w-[220px] -translate-x-1/2 -translate-y-1/2">
-        <div className="absolute left-0 top-0 h-7 w-7 border-l-2 border-t-2 border-white" />
-        <div className="absolute right-0 top-0 h-7 w-7 border-r-2 border-t-2 border-white" />
-        <div className="absolute bottom-0 left-0 h-7 w-7 border-b-2 border-l-2 border-white" />
-        <div className="absolute bottom-0 right-0 h-7 w-7 border-b-2 border-r-2 border-white" />
+        className="pointer-events-none absolute left-1/2 top-[46%] h-[220px] w-[220px] -translate-x-1/2 -translate-y-1/2"
+        style={{ filter: 'drop-shadow(0 1px 1px rgba(0,0,0,.4))' }}
+      >
+        <div className="absolute left-0 top-0 h-7 w-7 border-l-2 border-t-2 border-white/90" />
+        <div className="absolute right-0 top-0 h-7 w-7 border-r-2 border-t-2 border-white/90" />
+        <div className="absolute bottom-0 left-0 h-7 w-7 border-b-2 border-l-2 border-white/90" />
+        <div className="absolute bottom-0 right-0 h-7 w-7 border-b-2 border-r-2 border-white/90" />
       </div>
       <div className="absolute inset-x-5 top-5 flex flex-col gap-1.5">
         {gps === 'searching' && (
-          <div role="status" className="ts-searching inline-flex items-center gap-2 self-start rounded-full bg-[#0a0a0a] px-[14px] py-2.5 text-sm font-semibold">
+          <div role="status" className="ts-searching inline-flex items-center gap-2 self-start rounded-full bg-ink-black px-[14px] py-2.5 text-sm font-semibold">
             <Crosshair size={16} weight="bold" aria-hidden />
             <span>finding where you are…</span>
           </div>
@@ -81,12 +90,12 @@ function Camera() {
           </div>
         )}
         {gps === 'error' && (
-          <div role="alert" className="flex flex-col gap-2.5 rounded-card bg-[#0a0a0a] p-4">
+          <div role="alert" className="flex flex-col gap-2.5 rounded-card bg-ink-black p-4">
             <div className="flex items-center gap-2 text-[15px] font-bold">
               <Warning size={18} weight="bold" color="var(--golden)" aria-hidden />
               <span>no GPS signal</span>
             </div>
-            <span className="text-sm leading-5 text-[#d4d4cf]">
+            <span className="text-sm leading-5 text-on-photo-muted">
               A spot can only be added where you are standing. Step outside or away from tall walls, then try again.
             </span>
             <div>
@@ -95,8 +104,8 @@ function Camera() {
           </div>
         )}
       </div>
-      <div className="absolute inset-x-0 bottom-7 flex flex-col items-center gap-[14px]">
-        <span className="text-sm font-semibold">{hint}</span>
+      <div className="absolute inset-x-0 bottom-7 flex flex-col items-center gap-3">
+        <span className="ts-on-photo text-sm font-semibold">{hint}</span>
         <button
           type="button"
           aria-label="Take photo"
@@ -124,23 +133,24 @@ function Details() {
 
   const publish = () => {
     if (!canPublish) return;
-    dispatch({ type: 'publish', spot: makeUpload(state.uploads.length, up, fix, view), at: todayLabel() });
+    dispatch({ type: 'publish', spot: makeUpload(state.uploads.length, up, fix, view, view.photo), at: todayLabel() });
   };
 
   return (
     <Page>
       <div className="ts-enter flex flex-col">
         <div className="relative h-[320px]" data-theme="dark">
-          <Scene spot={view} />
+          {/* The credit goes top-right: the badge holds the bottom-left corner. */}
+          <Photo spot={view} sizes={SIZES_FULL} priority="eager" credit="top" />
           <button
             type="button"
             aria-label="Retake photo"
             onClick={() => setUp({ step: 'camera' })}
-            className="ts-press ts-press-sm absolute left-4 top-4 grid h-11 w-11 cursor-pointer place-items-center rounded-full border-0 bg-[#0a0a0a] text-white"
+            className="ts-press ts-press-sm absolute left-4 top-4 grid h-11 w-11 cursor-pointer place-items-center rounded-full border-0 bg-ink-black text-on-photo"
           >
             <ArrowLeft size={20} weight="bold" aria-hidden />
           </button>
-          <span className="absolute bottom-4 left-4 inline-flex items-center gap-1.5 rounded-full bg-[#0a0a0a] px-3 py-2 text-[13px] font-bold text-white">
+          <span className="absolute bottom-4 left-4 inline-flex items-center gap-1.5 rounded-full bg-ink-black px-3 py-2 text-[13px] font-bold text-on-photo">
             <SealCheck size={16} weight="fill" color="var(--golden)" aria-hidden />
             <span>taken on site · {up.shotAt}</span>
           </span>
@@ -212,7 +222,7 @@ function Done() {
     <Page>
       <div className="ts-enter box-border flex min-h-full flex-col justify-end gap-4 px-5 pb-10 pt-6">
         <div className="relative h-[300px] overflow-hidden rounded-card" data-theme="dark">
-          {last && <Scene spot={last} />}
+          {last && <Photo spot={last} sizes="(min-width: 520px) 350px, calc(100vw - 40px)" priority="eager" credit="bottom" />}
         </div>
         <h1 className="mb-0 mt-2 text-[40px] font-extrabold leading-[42px] tracking-[-0.02em]">it's live.</h1>
         <p className="m-0 text-[15px] leading-[22px] text-muted">

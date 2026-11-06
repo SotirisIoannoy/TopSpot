@@ -184,6 +184,8 @@ export function makeUpload(
   draft: UploadDraft,
   fix: { place: string; unit: string; lat: number; lng: number },
   view: Pick<Spot, 'time' | 'ruin' | 'water'>,
+  /** The viewfinder photo the upload was "taken" with, so every screen shows the same one. */
+  photo?: string,
 ): Spot {
   const vibe = {} as Vibe;
   AXES.forEach((a) => { vibe[a] = draft.vibes.includes(a) ? 0.9 : 0.2; });
@@ -191,7 +193,7 @@ export function makeUpload(
     id: 'u' + (n + 1), name: draft.name.trim(), latin: fix.place, unit: fix.unit, lat: fix.lat, lng: fix.lng, cat: draft.cat,
     time: view.time, ruin: view.ruin, water: view.water, vibe, desc: 'Added by you, on site.',
     stats: { views: 1, likes: 0, musts: 0, nopes: 0 }, rating: { n: 0, sum: 0, thisWeek: 0, lastWeek: 0 },
-    explorer: { handle: 'you', when: 'today' }, mine: true,
+    explorer: { handle: 'you', when: 'today' }, mine: true, ...(photo ? { photo } : {}),
   };
 }
 

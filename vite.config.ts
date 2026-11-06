@@ -9,6 +9,21 @@ export default defineConfig({
     VitePWA({
       registerType: 'autoUpdate',
       includeAssets: ['icons/apple-touch-icon.png', 'icons/app-icon.svg'],
+      workbox: {
+        // Photos are not precached (about 25 MB); each one is cached the first time it is shown.
+        globIgnores: ['**/photos/**'],
+        runtimeCaching: [
+          {
+            urlPattern: /\/photos\/.*\.webp$/,
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'photos',
+              expiration: { maxEntries: 260, maxAgeSeconds: 60 * 60 * 24 * 30 },
+              cacheableResponse: { statuses: [0, 200] },
+            },
+          },
+        ],
+      },
       manifest: {
         name: 'top spot',
         short_name: 'top spot',
