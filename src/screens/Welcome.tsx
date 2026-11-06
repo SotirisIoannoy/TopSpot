@@ -25,7 +25,7 @@ export function Welcome() {
       <div className={'absolute inset-x-6 flex flex-col gap-3 ' + (hasPhoto ? 'bottom-5' : 'bottom-9')}>
         <h1 className="m-0 text-balance text-[40px] font-extrabold leading-[42px] tracking-[-0.02em]">Greece, one exact spot at a time.</h1>
         <p className="m-0 max-w-[34ch] text-pretty text-[15px] leading-[22px] text-on-photo-muted">
-          Every photo is taken inside the app, on location. Swipe through them and top spot learns what you like.
+          Swipe through exact spots in Greece and top spot learns what you like.
         </p>
         <div className="mt-4 flex flex-col gap-1">
           <Button variant="primary" block onClick={() => dispatch({ type: 'go', screen: 'calib' })}>
