@@ -1,0 +1,1093 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>top spot</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/topspot/tokens.css">
+<link rel="stylesheet" href="ds/topspot/components/bundle.css">
+<script src="ds/topspot/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;500;600;700;800&amp;family=Outfit:wght@500&amp;display=swap">
+<style>
+/* Hallmark/antislop design read: consumer photo-discovery app for people who explore Greece, minimal black-first with two bold hues, dial ENERGY 3 / RHYTHM 2 / MOTION 2. */
+body{margin:0}
+a{color:var(--accent-ink)}a:hover{color:var(--ink)}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--accent-ink);outline-offset:3px}
+/* The viewfinder drifts slowly while the camera is open, so it reads as a live feed and not a still. */
+@keyframes ts-drift{from{transform:scale(1.05) translateX(-8px)}to{transform:scale(1.1) translateX(8px)}}
+/* Shown only while GPS is searching; stops the moment the state changes. */
+@keyframes ts-search{0%,100%{opacity:1}50%{opacity:.45}}
+@keyframes ts-flash{from{opacity:.9}to{opacity:0}}
+/* Splash: the wordmark settles in while a bar fills, once, about 1.3 s. */
+@keyframes ts-logo-in{from{opacity:0;transform:translateY(10px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes ts-load{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes ts-splash-out{to{opacity:0}}
+.ts-logo-in{animation:ts-logo-in 520ms cubic-bezier(.2,.8,.2,1) both}
+.ts-load{transform-origin:left center;animation:ts-load 1100ms cubic-bezier(.65,0,.35,1) 120ms both}
+/* Screen changes: the new screen rises 14px and fades in, so you can tell where you landed. */
+@keyframes ts-enter{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes ts-fade{from{opacity:0}to{opacity:1}}
+@keyframes ts-rise{from{transform:translateY(100%)}to{transform:none}}
+.ts-enter{animation:ts-enter 280ms cubic-bezier(.2,.8,.2,1) both}
+.ts-star{transition:transform .3s cubic-bezier(.34,1.56,.64,1)}
+.ts-star:hover{transform:scale(1.12)}
+.ts-star:active{transform:scale(.9);transition-duration:.08s}
+/* First-visit coach mark: fades in after the page has landed, so the spotlight sits on the real control. */
+.ts-coach{animation:ts-fade 260ms ease-out 320ms both}
+@keyframes ts-stamp{0%{opacity:0;transform:scale(1.35) rotate(var(--r))}60%{opacity:1;transform:scale(.96) rotate(var(--r))}100%{opacity:1;transform:scale(1) rotate(var(--r))}}
+.ts-stamp{transform:rotate(var(--r));animation:ts-stamp 420ms cubic-bezier(.2,.8,.2,1) both}
+@media (prefers-reduced-motion: reduce){.ts-coach,.ts-stamp{animation:none!important}}
+.ts-pin{transition:transform .3s cubic-bezier(.34,1.56,.64,1)}
+.ts-pin:hover{transform:scale(1.15)}
+.ts-fade{animation:ts-fade 240ms ease-out both}
+.ts-rise{animation:ts-rise 340ms cubic-bezier(.2,.8,.2,1) both}
+@media (prefers-reduced-motion: reduce){.ts-drift,.ts-searching,.ts-logo-in,.ts-load,.ts-enter,.ts-rise{animation:none!important}.ts-fade{animation-duration:120ms!important}}
+</style>
+</helmet>
+<div data-theme="{{theme}}" style="width: 390px; height: 844px; position: relative; overflow: hidden; background: var(--bg); color: var(--ink); font-family: var(--font-sans);">
+
+<sc-if value="{{is.splash}}" hint-placeholder-val="{{yes}}">
+<div role="status" aria-label="Loading top spot" data-theme="dark" style="position: absolute; inset: 0; z-index: 50; background: #0a0a0a; color: #ffffff; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px;">
+  <div class="ts-logo-in"><x-import component-from-global-scope="TopSpot.Logo" size="{{logoSplash}}"></x-import></div>
+  <div style="width: 72px; height: 3px; background: rgba(255,255,255,0.18); overflow: hidden;"><div class="ts-load" style="width: 100%; height: 100%; background: var(--accent);"></div></div>
+</div>
+</sc-if>
+
+<sc-if value="{{is.welcome}}" hint-placeholder-val="{{no}}">
+<div class="ts-fade" data-theme="dark" style="position: absolute; inset: 0; background: #0a0a0a; color: var(--on-photo);">
+  <dc-import name="Scene" spot="{{heroSpot}}" uid="hero" w="{{w390}}" h="{{h844}}" hint-size="390px,844px"></dc-import>
+  <div style="position: absolute; left: 0; right: 0; bottom: 0; height: 66%; background: linear-gradient(to top, #0a0a0a 0%, #0a0a0a 38%, rgba(10,10,10,0) 100%);"></div>
+  <div style="position: absolute; top: 24px; left: 24px;">
+    <x-import component-from-global-scope="TopSpot.Logo" size="{{logoSize}}"></x-import>
+  </div>
+  <div style="position: absolute; left: 24px; right: 24px; bottom: 36px; display: flex; flex-direction: column; gap: 14px;">
+    <h1 style="margin: 0; font-size: 40px; line-height: 42px; font-weight: 800; letter-spacing: -0.02em;">Greece, one exact spot at a time.</h1>
+    <p style="margin: 0; font-size: 15px; line-height: 22px; color: #d4d4cf; max-width: 34ch;">Every photo is taken inside the app, on location. Swipe through them and top spot learns what you like.</p>
+    <div style="margin-top: 14px;">
+      <x-import component-from-global-scope="TopSpot.Button" variant="primary" block="{{yes}}" on-click="{{goCalib}}">teach it my taste</x-import>
+    </div>
+  </div>
+</div>
+</sc-if>
+
+<sc-if value="{{is.ready}}" hint-placeholder-val="{{no}}">
+<div class="ts-enter" style="position: absolute; inset: 0; display: flex; flex-direction: column; padding: 28px 24px 36px; gap: 28px; background: var(--bg);">
+  <x-import component-from-global-scope="TopSpot.Logo" size="{{logoSize}}"></x-import>
+  <div style="display: flex; flex-direction: column; gap: 10px; margin-top: 40px;">
+    <h1 style="margin: 0; font-size: 40px; line-height: 42px; font-weight: 800; letter-spacing: -0.02em;">this is your taste so far.</h1>
+    <p style="margin: 0; font-size: 15px; line-height: 22px; color: var(--ink-muted);">From your 10 swipes. It keeps moving with every swipe after this one.</p>
+  </div>
+  <div style="display: flex; flex-direction: column; gap: 16px;">
+    <sc-for list="{{tasteTop}}" as="t" hint-placeholder-count="4">
+      <div style="display: flex; flex-direction: column; gap: 6px;">
+        <div style="display: flex; justify-content: space-between; align-items: baseline;"><span style="font-size: 17px; font-weight: 700;">{{t.label}}</span><span style="font-size: 13px; color: var(--ink-muted); font-variant-numeric: tabular-nums;">{{t.pct}}</span></div>
+        <div style="height: 10px; background: var(--surface-sunk);"><div style="height: 100%; width: {{t.pct}}%; background: var(--accent);"></div></div>
+      </div>
+    </sc-for>
+  </div>
+  <div style="margin-top: auto;">
+    <x-import component-from-global-scope="TopSpot.Button" variant="primary" block="{{yes}}" on-click="{{goApp}}">start swiping</x-import>
+  </div>
+</div>
+</sc-if>
+
+<sc-if value="{{is.deck}}" hint-placeholder-val="{{no}}">
+<div class="ts-fade" data-theme="dark" style="position: absolute; left: 0; right: 0; top: 0; height: {{deckH}}px; background: #0a0a0a; overflow: hidden; color: var(--on-photo);">
+  <sc-if value="{{hasNext}}" hint-placeholder-val="{{yes}}">
+    <div style="position: absolute; inset: 0; overflow: hidden; border-radius: var(--radius-card); transform: {{nextTransform}}; transition: {{cardTransition}};">
+      <dc-import name="Scene" spot="{{next}}" uid="next" w="{{w390}}" h="{{deckH}}" hint-size="390px,772px"></dc-import>
+      <div style="position: absolute; inset: 0; background: #0a0a0a; opacity: {{nextDim}}; transition: {{cardTransition}};"></div>
+    </div>
+  </sc-if>
+  <sc-if value="{{hasTop}}" hint-placeholder-val="{{yes}}">
+    <div onPointerDown="{{onDown}}" onPointerMove="{{onMove}}" onPointerUp="{{onUp}}" onPointerCancel="{{onUp}}" style="position: absolute; inset: 0; overflow: hidden; border-radius: {{cardRadius}}; box-shadow: {{cardShadow}}; touch-action: none; cursor: grab; user-select: none; transform: {{topTransform}}; opacity: {{topOpacity}}; transition: {{cardTransition}};">
+      <dc-import name="Scene" spot="{{top}}" uid="top" w="{{w390}}" h="{{deckH}}" hint-size="390px,772px"></dc-import>
+      <div style="position: absolute; left: 0; right: 0; top: 0; height: 120px; background: linear-gradient(to bottom, var(--scrim), rgba(0,0,0,0)); pointer-events: none;"></div>
+      <div style="position: absolute; left: 0; right: 0; bottom: 0; height: 52%; background: linear-gradient(to top, var(--scrim) 0%, var(--scrim) 34%, rgba(0,0,0,0) 100%); pointer-events: none;"></div>
+      <div style="position: absolute; left: 20px; right: 100px; bottom: 28px; display: flex; flex-direction: column; pointer-events: none;">
+        <span style="font-size: 56px; line-height: 52px; font-weight: 800; letter-spacing: -0.03em; font-variant-numeric: tabular-nums;">{{top.kmLabel}}</span>
+        <span style="margin-top: 4px; font-size: 13px; line-height: 18px; font-weight: 500; color: #d4d4cf;">{{top.unit}}</span>
+        <h2 style="margin: 18px 0 0; font-size: 22px; line-height: 26px; font-weight: 800; letter-spacing: -0.01em;">{{top.name}}</h2>
+        <span style="margin-top: 2px; font-size: 14px; line-height: 20px; color: #d4d4cf;">{{top.latin}}</span>
+      </div>
+      <div style="position: absolute; top: 132px; left: 20px; padding: 4px 12px; border: 3px solid var(--accent); border-radius: 10px; color: #ffffff; background: var(--accent); font-size: 26px; line-height: 30px; font-weight: 800; letter-spacing: 0.06em; transform: rotate(-10deg); opacity: {{likeOp}}; pointer-events: none;">LIKE</div>
+      <div style="position: absolute; top: 132px; right: 20px; padding: 4px 12px; border: 3px solid #ffffff; border-radius: 10px; color: #ffffff; background: #0a0a0a; font-size: 26px; line-height: 30px; font-weight: 800; letter-spacing: 0.06em; transform: rotate(10deg); opacity: {{nopeOp}}; pointer-events: none;">NOPE</div>
+      <div style="position: absolute; top: 34%; left: 50%; padding: 4px 14px; border-radius: 10px; color: var(--on-golden); background: var(--golden); font-size: 26px; line-height: 30px; font-weight: 800; letter-spacing: 0.06em; transform: translate(-50%, -50%) rotate(-4deg); opacity: {{mustOp}}; pointer-events: none;">MUST</div>
+    </div>
+  </sc-if>
+  <sc-if value="{{deckEmpty}}" hint-placeholder-val="{{no}}">
+    <div data-theme="{{theme}}" style="position: absolute; inset: 0; background: var(--bg); color: var(--ink); display: flex; flex-direction: column; justify-content: flex-end; gap: 12px; padding: 24px 24px 48px;">
+      <h2 style="margin: 0; font-size: 32px; line-height: 36px; font-weight: 800; letter-spacing: -0.02em;">you've seen every spot that fits your filters.</h2>
+      <p style="margin: 0; font-size: 15px; line-height: 22px; color: var(--ink-muted);">Widen the distance or switch on more kinds of spots, and the deck refills.</p>
+      <div><x-import component-from-global-scope="TopSpot.Button" variant="primary" on-click="{{openFilters}}">change filters</x-import></div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{is.calib}}" hint-placeholder-val="{{no}}">
+    <div style="position: absolute; top: 0; left: 0; right: 0; padding: 20px 20px 0; display: flex; flex-direction: column; gap: 12px; pointer-events: none;">
+      <div style="display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 4px;">
+        <sc-for list="{{calibSegs}}" as="seg" hint-placeholder-count="10">
+          <div style="height: 3px; background: {{seg.bg}};"></div>
+        </sc-for>
+      </div>
+      <div style="display: flex; justify-content: space-between; align-items: baseline;">
+        <span style="font-size: 15px; font-weight: 700;">{{calibHint}}</span>
+        <span style="font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums;">{{calibLabel}}</span>
+      </div>
+    </div>
+  </sc-if>
+  <sc-if value="{{is.discover}}" hint-placeholder-val="{{no}}">
+    <div style="position: absolute; top: 0; left: 0; right: 0; height: 64px; padding: 0 12px 0 20px; display: flex; align-items: center; justify-content: space-between;">
+      <x-import component-from-global-scope="TopSpot.Logo" size="{{logoSmall}}"></x-import>
+      <button type="button" onClick="{{openFilters}}" aria-label="{{filterAria}}" style="height: 44px; padding: 0 8px 0 14px; border: 0; background: transparent; color: var(--on-photo); display: inline-flex; align-items: center; gap: 6px; font-family: var(--font-sans); font-size: 14px; font-weight: 700; cursor: pointer;">
+        <span>{{filterSummary}}</span>
+        <svg width="14" height="14" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M216.49,104.49l-80,80a12,12,0,0,1-17,0l-80-80a12,12,0,0,1,17-17L128,159l71.51-71.52a12,12,0,0,1,17,17Z"></path></svg>
+      </button>
+    </div>
+  </sc-if>
+  <sc-if value="{{showRail}}" hint-placeholder-val="{{no}}">
+    <div style="position: absolute; right: 16px; bottom: 24px; display: flex; flex-direction: column; align-items: center; gap: 14px;">
+      <sc-if value="{{is.discover}}" hint-placeholder-val="{{no}}">
+        <x-import component-from-global-scope="TopSpot.SwipeAction" action="undo" disabled="{{undoDisabled}}" on-click="{{onUndo}}"></x-import>
+      </sc-if>
+      <x-import component-from-global-scope="TopSpot.SwipeAction" action="nope" on-click="{{onNope}}"></x-import>
+      <x-import component-from-global-scope="TopSpot.SwipeAction" action="must" on-click="{{onMust}}"></x-import>
+      <x-import component-from-global-scope="TopSpot.SwipeAction" action="like" on-click="{{onLike}}"></x-import>
+    </div>
+  </sc-if>
+</div>
+</sc-if>
+
+<sc-if value="{{is.camera}}" hint-placeholder-val="{{no}}">
+<div class="ts-fade" data-theme="dark" style="position: absolute; left: 0; right: 0; top: 0; height: 772px; background: #0a0a0a; overflow: hidden; color: var(--on-photo);">
+  <div class="ts-drift" style="position: absolute; inset: 0; animation: ts-drift 9s ease-in-out infinite alternate;">
+    <dc-import name="Scene" spot="{{viewfinder}}" uid="viewfinder" w="{{w390}}" h="{{h772}}" hint-size="390px,772px"></dc-import>
+  </div>
+  <div style="position: absolute; inset: 0; background: linear-gradient(to bottom, rgba(0,0,0,0.55), rgba(0,0,0,0) 22%, rgba(0,0,0,0) 70%, rgba(0,0,0,0.7));"></div>
+  <div style="position: absolute; left: 50%; top: 46%; width: 220px; height: 220px; transform: translate(-50%, -50%); pointer-events: none;">
+    <div style="position: absolute; left: 0; top: 0; width: 28px; height: 28px; border-left: 2px solid #ffffff; border-top: 2px solid #ffffff;"></div>
+    <div style="position: absolute; right: 0; top: 0; width: 28px; height: 28px; border-right: 2px solid #ffffff; border-top: 2px solid #ffffff;"></div>
+    <div style="position: absolute; left: 0; bottom: 0; width: 28px; height: 28px; border-left: 2px solid #ffffff; border-bottom: 2px solid #ffffff;"></div>
+    <div style="position: absolute; right: 0; bottom: 0; width: 28px; height: 28px; border-right: 2px solid #ffffff; border-bottom: 2px solid #ffffff;"></div>
+  </div>
+  <div style="position: absolute; top: 20px; left: 20px; right: 20px; display: flex; flex-direction: column; gap: 6px;">
+    <sc-if value="{{gps.searching}}" hint-placeholder-val="{{yes}}">
+      <div class="ts-searching" role="status" style="align-self: flex-start; display: inline-flex; align-items: center; gap: 8px; padding: 10px 14px; border-radius: var(--radius-pill); background: #0a0a0a; font-size: 14px; font-weight: 600; animation: ts-search 1.2s ease-in-out infinite;">
+        <svg width="16" height="16" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M232,116h-4.72A100.21,100.21,0,0,0,140,28.72V24a12,12,0,0,0-24,0v4.72A100.21,100.21,0,0,0,28.72,116H24a12,12,0,0,0,0,24h4.72A100.21,100.21,0,0,0,116,227.28V232a12,12,0,0,0,24,0v-4.72A100.21,100.21,0,0,0,227.28,140H232a12,12,0,0,0,0-24Zm-92,87v-3a12,12,0,0,0-24,0v3a76.15,76.15,0,0,1-63-63h3a12,12,0,0,0,0-24H53a76.15,76.15,0,0,1,63-63v3a12,12,0,0,0,24,0V53a76.15,76.15,0,0,1,63,63h-3a12,12,0,0,0,0,24h3A76.15,76.15,0,0,1,140,203ZM128,84a44,44,0,1,0,44,44A44.05,44.05,0,0,0,128,84Zm0,64a20,20,0,1,1,20-20A20,20,0,0,1,128,148Z"></path></svg>
+        <span>finding where you are…</span>
+      </div>
+    </sc-if>
+    <sc-if value="{{gps.locked}}" hint-placeholder-val="{{no}}">
+      <div role="status" style="align-self: flex-start; display: inline-flex; align-items: center; gap: 8px; padding: 10px 14px; border-radius: var(--radius-pill); background: var(--accent); color: var(--on-accent); font-size: 14px; font-weight: 700;">
+        <svg width="16" height="16" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M128,16a88.1,88.1,0,0,0-88,88c0,75.3,80,132.17,83.41,134.55a8,8,0,0,0,9.18,0C136,236.17,216,179.3,216,104A88.1,88.1,0,0,0,128,16Zm0,56a32,32,0,1,1-32,32A32,32,0,0,1,128,72Z"></path></svg>
+        <span>{{fix.place}}, {{fix.unit}} · ±6 m</span>
+      </div>
+    </sc-if>
+    <sc-if value="{{gps.error}}" hint-placeholder-val="{{no}}">
+      <div role="alert" style="display: flex; flex-direction: column; gap: 10px; padding: 16px; border-radius: var(--radius-card); background: #0a0a0a;">
+        <div style="display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 700;">
+          <svg width="18" height="18" viewBox="0 0 256 256" fill="var(--golden)" aria-hidden="true"><path d="M240.26,186.1,152.81,34.23h0a28.74,28.74,0,0,0-49.62,0L15.74,186.1a27.45,27.45,0,0,0,0,27.71A28.31,28.31,0,0,0,40.55,228h174.9a28.31,28.31,0,0,0,24.79-14.19A27.45,27.45,0,0,0,240.26,186.1Zm-20.8,15.7a4.46,4.46,0,0,1-4,2.2H40.55a4.46,4.46,0,0,1-4-2.2,3.56,3.56,0,0,1,0-3.73L124,46.2a4.77,4.77,0,0,1,8,0l87.44,151.87A3.56,3.56,0,0,1,219.46,201.8ZM116,136V104a12,12,0,0,1,24,0v32a12,12,0,0,1-24,0Zm28,40a16,16,0,1,1-16-16A16,16,0,0,1,144,176Z"></path></svg>
+          <span>no GPS signal</span>
+        </div>
+        <span style="font-size: 14px; line-height: 20px; color: #d4d4cf;">A spot can only be added where you are standing. Step outside or away from tall walls, then try again.</span>
+        <div><x-import component-from-global-scope="TopSpot.Button" variant="primary" size="sm" on-click="{{retryGps}}">try again</x-import></div>
+      </div>
+    </sc-if>
+  </div>
+  <div style="position: absolute; left: 0; right: 0; bottom: 28px; display: flex; flex-direction: column; align-items: center; gap: 14px;">
+    <span style="font-size: 14px; font-weight: 600;">{{cameraHint}}</span>
+    <button type="button" aria-label="Take photo" disabled="{{cannotShoot}}" onClick="{{shoot}}" style="width: 76px; height: 76px; border-radius: var(--radius-pill); border: 4px solid #ffffff; background: transparent; padding: 5px; cursor: pointer; opacity: {{shutterOp}};">
+      <span style="display: block; width: 100%; height: 100%; border-radius: var(--radius-pill); background: #ffffff;"></span>
+    </button>
+  </div>
+  <sc-if value="{{flash}}" hint-placeholder-val="{{no}}">
+    <div style="position: absolute; inset: 0; background: #ffffff; animation: ts-flash 380ms ease-out forwards; pointer-events: none;"></div>
+  </sc-if>
+</div>
+</sc-if>
+
+<sc-if value="{{is.page}}" hint-placeholder-val="{{no}}">
+<div style="position: absolute; left: 0; right: 0; top: 0; height: 772px; overflow-y: auto; background: var(--bg);">
+
+  <sc-if value="{{is.tabTop}}" hint-placeholder-val="{{no}}">
+  <div class="ts-enter" style="padding: 24px 20px 32px; display: flex; flex-direction: column; gap: 20px;">
+    <div style="display: flex; flex-direction: column; gap: 4px;">
+      <h1 style="margin: 0; font-size: 32px; line-height: 36px; font-weight: 800; letter-spacing: -0.02em;">top spots</h1>
+      <span style="font-size: 13px; line-height: 18px; color: var(--ink-muted);">Ranked by star ratings given on site. Sample ratings for the prototype, plus any you add.</span>
+    </div>
+    <div role="tablist" aria-label="Leaderboards" style="display: flex; gap: 20px; border-bottom: 1px solid var(--line);">
+      <sc-for list="{{boardTabs}}" as="b" hint-placeholder-count="3">
+        <button type="button" role="tab" aria-selected="{{b.sel}}" onClick="{{b.pick}}" style="height: 44px; padding: 0; border: 0; border-bottom: 3px solid {{b.line}}; margin-bottom: -1px; background: transparent; color: {{b.fg}}; font-family: var(--font-sans); font-size: 15px; font-weight: 700; cursor: pointer;">{{b.label}}</button>
+      </sc-for>
+    </div>
+    <p style="margin: 0; font-size: 14px; line-height: 20px; color: var(--ink-muted);">{{boardHint}}</p>
+    <div style="display: flex; flex-direction: column; gap: 16px;">
+      <sc-for list="{{board}}" as="r" hint-placeholder-count="6">
+        <button type="button" onClick="{{r.open}}" style="display: grid; grid-template-columns: 28px 72px minmax(0, 1fr) auto; gap: 14px; align-items: center; padding: 0; border: 0; background: transparent; color: var(--ink); text-align: left; cursor: pointer; font-family: var(--font-sans);">
+          <span style="font-size: 22px; font-weight: 800; font-variant-numeric: tabular-nums;">{{r.rank}}</span>
+          <span style="display: block; width: 72px; height: 72px; border-radius: var(--radius-field); overflow: hidden;"><dc-import name="Scene" spot="{{r.spot}}" uid="{{r.uid}}" w="{{w72}}" h="{{w72}}" hint-size="72px,72px"></dc-import></span>
+          <span style="display: flex; flex-direction: column; min-width: 0;">
+            <strong style="font-size: 17px; line-height: 20px; font-weight: 800; font-variant-numeric: tabular-nums;">{{r.spot.kmLabel}}</strong>
+            <span style="font-size: 12px; line-height: 16px; color: var(--ink-muted);">{{r.spot.unit}}</span>
+            <span style="margin-top: 4px; font-size: 14px; line-height: 18px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">{{r.spot.name}}</span>
+          </span>
+          <span style="display: flex; flex-direction: column; align-items: flex-end; gap: 2px; white-space: nowrap;">
+            <span style="display: inline-flex; align-items: center; gap: 4px; font-size: 17px; font-weight: 800; font-variant-numeric: tabular-nums;"><svg width="15" height="15" viewBox="0 0 256 256" fill="var(--golden)" aria-hidden="true"><path d="M234.29,114.85l-45,38.83L203,211.75a16.4,16.4,0,0,1-24.5,17.82L128,198.49,77.47,229.57A16.4,16.4,0,0,1,53,211.75l13.76-58.07-45-38.83A16.46,16.46,0,0,1,31.08,86l59-4.76,22.76-55.08a16.36,16.36,0,0,1,30.27,0l22.75,55.08,59,4.76a16.46,16.46,0,0,1,9.37,28.86Z"></path></svg>{{r.stat}}</span>
+            <span style="font-size: 12px; color: var(--ink-muted); font-variant-numeric: tabular-nums;">{{r.sub}}</span>
+          </span>
+        </button>
+      </sc-for>
+    </div>
+  </div>
+  </sc-if>
+
+  <sc-if value="{{is.addDetails}}" hint-placeholder-val="{{no}}">
+  <div class="ts-enter" style="display: flex; flex-direction: column;">
+    <div data-theme="dark" style="position: relative; height: 320px;">
+      <dc-import name="Scene" spot="{{viewfinder}}" uid="shot" w="{{w390}}" h="{{h320}}" hint-size="390px,320px"></dc-import>
+      <button type="button" aria-label="Retake photo" onClick="{{retake}}" style="position: absolute; top: 16px; left: 16px; width: 44px; height: 44px; border-radius: var(--radius-pill); border: 0; background: #0a0a0a; color: #ffffff; display: grid; place-items: center; cursor: pointer;">
+        <svg width="20" height="20" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M228,128a12,12,0,0,1-12,12H69l51.52,51.51a12,12,0,0,1-17,17l-72-72a12,12,0,0,1,0-17l72-72a12,12,0,0,1,17,17L69,116H216A12,12,0,0,1,228,128Z"></path></svg>
+      </button>
+      <span style="position: absolute; left: 16px; bottom: 16px; display: inline-flex; align-items: center; gap: 6px; padding: 8px 12px; border-radius: var(--radius-pill); background: #0a0a0a; color: #ffffff; font-size: 13px; font-weight: 700;">
+        <svg width="16" height="16" viewBox="0 0 256 256" fill="var(--golden)" aria-hidden="true"><path d="M225.86,102.82c-3.77-3.94-7.67-8-9.14-11.57-1.36-3.27-1.44-8.69-1.52-13.94-.15-9.76-.31-20.82-8-28.51s-18.75-7.85-28.51-8c-5.25-.08-10.67-.16-13.94-1.52-3.56-1.47-7.63-5.37-11.570-9.14C146.28,23.51,138.44,16,128,16s-18.27,7.51-25.18,14.14c-3.94,3.77-8,7.67-11.57,9.14C88,40.64,82.56,40.72,77.31,40.8c-9.76.15-20.82.31-28.51,8S41,67.55,40.8,77.31c-.08,5.25-.16,10.67-1.52,13.94-1.47,3.56-5.37,7.63-9.14,11.57C23.51,109.720,16,117.56,16,128s7.51,18.27,14.14,25.18c3.77,3.94,7.67,8,9.14,11.57,1.36,3.27,1.44,8.69,1.52,13.94.15,9.76.31,20.82,8,28.51s18.75,7.85,28.51,8c5.25.08,10.67.16,13.94,1.52,3.56,1.47,7.63,5.37,11.57,9.14C109.72,232.49,117.56,240,128,240s18.27-7.51,25.18-14.14c3.94-3.77,8-7.67,11.57-9.14,3.27-1.36,8.69-1.44,13.94-1.52,9.76-.15,20.82-.31,28.510-8s7.85-18.75,8-28.51c.08-5.25.16-10.67,1.52-13.94,1.47-3.56,5.37-7.63,9.14-11.57C232.49,146.28,240,138.44,240,128S232.49,109.73,225.86,102.82Zm-52.2,6.84-56,56a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L112,148.690l50.34-50.35a8,8,0,0,1,11.32,11.32Z"></path></svg>
+        <span>taken on site · {{up.shotAt}}</span>
+      </span>
+    </div>
+    <div style="padding: 24px 20px 32px; display: flex; flex-direction: column; gap: 24px;">
+      <div style="display: flex; gap: 10px; align-items: flex-start;">
+        <svg width="20" height="20" viewBox="0 0 256 256" fill="var(--accent-ink)" aria-hidden="true" style="flex: none; margin-top: 2px;"><path d="M128,16a88.1,88.1,0,0,0-88,88c0,75.3,80,132.17,83.41,134.55a8,8,0,0,0,9.18,0C136,236.17,216,179.3,216,104A88.1,88.1,0,0,0,128,16Zm0,56a32,32,0,1,1-32,32A32,32,0,0,1,128,72Z"></path></svg>
+        <div style="display: flex; flex-direction: column; gap: 2px;">
+          <strong style="font-size: 15px; font-variant-numeric: tabular-nums;">{{fix.coords}}</strong>
+          <span style="font-size: 13px; color: var(--ink-muted);">{{fix.place}}, {{fix.unit}} · pinned from your GPS, can't be edited</span>
+        </div>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 8px;">
+        <label for="spot-name" style="font-size: 15px; font-weight: 700;">what exactly is it?</label>
+        <input id="spot-name" type="text" value="{{up.name}}" onChange="{{onName}}" placeholder="e.g. the bench under the windmill" aria-describedby="spot-name-help" style="height: 48px; padding: 0 14px; border: 1px solid var(--line); border-radius: var(--radius-field); background: var(--surface); color: var(--ink); font-family: var(--font-sans); font-size: 16px;">
+        <span id="spot-name-help" style="font-size: 13px; line-height: 18px; color: var(--ink-muted);">One exact place someone can stand: a viewpoint, a chapel, a cove. Not a whole village or island.</span>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 10px;">
+        <span style="font-size: 15px; font-weight: 700;">kind of spot</span>
+        <div class="ts-chips">
+          <sc-for list="{{upCats}}" as="uc" hint-placeholder-count="4">
+            <x-import component-from-global-scope="TopSpot.Chip" selected="{{uc.sel}}" on-click="{{uc.pick}}">{{uc.label}}</x-import>
+          </sc-for>
+        </div>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 10px;">
+        <span style="font-size: 15px; font-weight: 700;">vibe, up to 3</span>
+        <div class="ts-chips">
+          <sc-for list="{{upVibes}}" as="uv" hint-placeholder-count="8">
+            <x-import component-from-global-scope="TopSpot.Chip" selected="{{uv.sel}}" on-click="{{uv.pick}}">{{uv.label}}</x-import>
+          </sc-for>
+        </div>
+        <span style="font-size: 13px; line-height: 18px; color: var(--ink-muted);">People whose taste matches these vibes see your spot first.</span>
+      </div>
+      <x-import component-from-global-scope="TopSpot.Button" variant="primary" block="{{yes}}" disabled="{{cannotPublish}}" on-click="{{publish}}">publish this spot</x-import>
+      <span style="font-size: 13px; color: var(--ink-muted); text-align: center;">{{publishHint}}</span>
+    </div>
+  </div>
+  </sc-if>
+
+  <sc-if value="{{is.addDone}}" hint-placeholder-val="{{no}}">
+  <div class="ts-enter" style="min-height: 772px; box-sizing: border-box; padding: 24px 20px 40px; display: flex; flex-direction: column; justify-content: flex-end; gap: 16px;">
+    <div style="height: 300px; border-radius: var(--radius-card); overflow: hidden;"><dc-import name="Scene" spot="{{lastUpload}}" uid="published" w="{{w350}}" h="{{h300}}" hint-size="350px,300px"></dc-import></div>
+    <h1 style="margin: 8px 0 0; font-size: 40px; line-height: 42px; font-weight: 800; letter-spacing: -0.02em;">it's live.</h1>
+    <p style="margin: 0; font-size: 15px; line-height: 22px; color: var(--ink-muted);">{{publishedText}}</p>
+    <x-import component-from-global-scope="TopSpot.Button" variant="secondary" block="{{yes}}" on-click="{{newUpload}}">add another spot</x-import>
+  </div>
+  </sc-if>
+
+  <sc-if value="{{is.tabSaved}}" hint-placeholder-val="{{no}}">
+  <div class="ts-enter" style="padding: 24px 20px 32px; display: flex; flex-direction: column; gap: 20px;">
+    <div style="display: flex; justify-content: space-between; align-items: center;">
+      <h1 style="margin: 0; font-size: 32px; line-height: 36px; font-weight: 800; letter-spacing: -0.02em;">saved</h1>
+      <div role="group" aria-label="View" style="display: flex; gap: 2px; padding: 3px; border-radius: var(--radius-pill); background: var(--surface-sunk);">
+        <button type="button" aria-label="Show as list" aria-pressed="{{viewList.sel}}" onClick="{{viewList.pick}}" style="width: 44px; height: 38px; border: 0; border-radius: var(--radius-pill); background: {{viewList.bg}}; color: {{viewList.fg}}; display: grid; place-items: center; cursor: pointer;">
+          <svg width="18" height="18" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M76,64A12,12,0,0,1,88,52H216a12,12,0,0,1,0,24H88A12,12,0,0,1,76,64Zm140,52H88a12,12,0,0,0,0,24H216a12,12,0,0,0,0-24Zm0,64H88a12,12,0,0,0,0,24H216a12,12,0,0,0,0-24ZM44,112a16,16,0,1,0,16,16A16,16,0,0,0,44,112Zm0-64A16,16,0,1,0,60,64,16,16,0,0,0,44,48Zm0,128a16,16,0,1,0,16,16A16,16,0,0,0,44,176Z"></path></svg>
+        </button>
+        <button type="button" aria-label="Show on map" aria-pressed="{{viewMap.sel}}" onClick="{{viewMap.pick}}" style="width: 44px; height: 38px; border: 0; border-radius: var(--radius-pill); background: {{viewMap.bg}}; color: {{viewMap.fg}}; display: grid; place-items: center; cursor: pointer;">
+          <svg width="18" height="18" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M231.38,46.54a12,12,0,0,0-10.29-2.18L161.4,59.28l-60-30a12,12,0,0,0-8.28-.91l-64,16A12,12,0,0,0,20,56V200a12,12,0,0,0,14.91,11.64L94.6,196.72l60,30a12,12,0,0,0,8.28.91l64-16A12,12,0,0,0,236,200V56A12,12,0,0,0,231.38,46.54ZM108,59.42l40,20V196.58l-40-20Zm-64,6,40-10V174.63l-40,10ZM212,190.63l-40,10V81.37l40-10Z"></path></svg>
+        </button>
+      </div>
+    </div>
+    <sc-if value="{{savedIsMap}}" hint-placeholder-val="{{no}}">
+    <div class="ts-fade" style="display: flex; flex-direction: column; gap: 14px;">
+      <div style="display: flex; flex-wrap: wrap; gap: 14px; font-size: 13px; font-weight: 600; color: var(--ink-muted);">
+        <span style="display: inline-flex; align-items: center; gap: 6px;"><span style="width: 12px; height: 12px; border-radius: var(--radius-pill); background: var(--golden);"></span>must-visit</span>
+        <span style="display: inline-flex; align-items: center; gap: 6px;"><span style="width: 12px; height: 12px; border-radius: var(--radius-pill); background: var(--accent);"></span>liked</span>
+        <span style="display: inline-flex; align-items: center; gap: 6px;"><span style="width: 12px; height: 12px; border-radius: var(--radius-pill); background: var(--ink); box-shadow: inset 0 0 0 2px var(--golden);"></span>been</span>
+        <span style="display: inline-flex; align-items: center; gap: 6px;"><span style="width: 12px; height: 12px; border-radius: var(--radius-pill); border: 2px solid var(--ink); box-sizing: border-box;"></span>{{city}}</span>
+      </div>
+      <div style="position: relative; width: 350px; height: 420px; border-radius: var(--radius-card); overflow: hidden;">
+        <dc-import name="GreeceMap" theme="{{theme}}" hint-size="350px,420px"></dc-import>
+        <div aria-hidden="true" style="position: absolute; left: {{homePin.x}}px; top: {{homePin.y}}px; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: var(--radius-pill); border: 2px solid var(--ink); background: var(--bg); box-sizing: border-box;"></div>
+        <sc-for list="{{pins}}" as="p" hint-placeholder-count="3">
+          <button type="button" class="ts-pin" aria-label="{{p.aria}}" onClick="{{p.pick}}" style="position: absolute; left: {{p.x}}px; top: {{p.y}}px; width: {{p.size}}px; height: {{p.size}}px; margin: {{p.margin}}; padding: 0; border: 2px solid {{p.ring}}; border-radius: var(--radius-pill); background: {{p.bg}}; cursor: pointer; z-index: {{p.z}};"></button>
+        </sc-for>
+        <sc-if value="{{mapEmpty}}" hint-placeholder-val="{{no}}">
+          <div style="position: absolute; left: 16px; right: 16px; bottom: 16px; padding: 14px; border-radius: var(--radius-field); background: var(--surface); font-size: 14px; line-height: 20px;">Pins show up here when you like, save or stamp a spot.</div>
+        </sc-if>
+      </div>
+      <sc-if value="{{hasMapSel}}" hint-placeholder-val="{{no}}">
+        <button type="button" class="ts-enter" onClick="{{mapSelOpen}}" style="display: grid; grid-template-columns: 72px minmax(0, 1fr) auto; gap: 14px; align-items: center; padding: 10px; border: 1px solid var(--line); border-radius: var(--radius-card); background: var(--surface); color: var(--ink); text-align: left; cursor: pointer; font-family: var(--font-sans);">
+          <span style="display: block; width: 72px; height: 72px; border-radius: var(--radius-field); overflow: hidden;"><dc-import name="Scene" spot="{{mapSel}}" uid="mapsel" w="{{w72}}" h="{{w72}}" hint-size="72px,72px"></dc-import></span>
+          <span style="display: flex; flex-direction: column; min-width: 0;">
+            <strong style="font-size: 20px; line-height: 22px; font-weight: 800; font-variant-numeric: tabular-nums;">{{mapSel.kmLabel}}</strong>
+            <span style="font-size: 12px; color: var(--ink-muted);">{{mapSel.unit}}</span>
+            <span style="margin-top: 4px; font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">{{mapSel.name}}</span>
+          </span>
+          <span style="font-size: 13px; font-weight: 700; color: var(--accent-ink); padding-right: 6px;">open</span>
+        </button>
+      </sc-if>
+      <sc-if value="{{mapHint}}" hint-placeholder-val="{{no}}">
+        <span style="font-size: 14px; color: var(--ink-muted);">Tap a pin to see the spot.</span>
+      </sc-if>
+    </div>
+    </sc-if>
+    <sc-if value="{{savedIsList}}" hint-placeholder-val="{{yes}}">
+    <div role="tablist" aria-label="Saved lists" style="display: flex; gap: 20px; border-bottom: 1px solid var(--line);">
+      <sc-for list="{{savedTabs}}" as="s" hint-placeholder-count="3">
+        <button type="button" role="tab" aria-selected="{{s.sel}}" onClick="{{s.pick}}" style="height: 44px; padding: 0; border: 0; border-bottom: 3px solid {{s.line}}; margin-bottom: -1px; background: transparent; color: {{s.fg}}; font-family: var(--font-sans); font-size: 15px; font-weight: 700; cursor: pointer; font-variant-numeric: tabular-nums;">{{s.label}}</button>
+      </sc-for>
+    </div>
+    <sc-if value="{{savedEmpty}}" hint-placeholder-val="{{no}}">
+      <div style="padding: 40px 0; display: flex; flex-direction: column; gap: 8px;">
+        <strong style="font-size: 22px; line-height: 26px; font-weight: 800;">{{savedEmptyTitle}}</strong>
+        <span style="font-size: 15px; line-height: 22px; color: var(--ink-muted); max-width: 32ch;">{{savedEmptyText}}</span>
+      </div>
+    </sc-if>
+    <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px;">
+      <sc-for list="{{savedList}}" as="sv" hint-placeholder-count="4">
+        <button type="button" onClick="{{sv.open}}" aria-label="{{sv.spot.latin}}" data-theme="dark" style="position: relative; height: 220px; padding: 0; border: 0; border-radius: var(--radius-card); overflow: hidden; cursor: pointer; text-align: left; font-family: var(--font-sans);">
+          <dc-import name="Scene" spot="{{sv.spot}}" uid="{{sv.uid}}" w="{{w170}}" h="{{h220}}" hint-size="170px,220px"></dc-import>
+          <span style="position: absolute; left: 0; right: 0; bottom: 0; padding: 40px 12px 12px; background: linear-gradient(to top, var(--scrim), rgba(0,0,0,0)); color: #ffffff; display: flex; flex-direction: column;">
+            <strong style="font-size: 24px; line-height: 26px; font-weight: 800; font-variant-numeric: tabular-nums;">{{sv.spot.kmLabel}}</strong>
+            <span style="font-size: 12px; line-height: 16px; color: #d4d4cf;">{{sv.spot.unit}}</span>
+            <span style="margin-top: 6px; font-size: 13px; line-height: 17px; font-weight: 700;">{{sv.spot.name}}</span>
+          </span>
+          <sc-if value="{{sv.stamped}}" hint-placeholder-val="{{no}}">
+            <span style="position: absolute; top: 10px; right: 10px; width: 32px; height: 32px; border-radius: var(--radius-pill); background: var(--golden); color: var(--on-golden); display: grid; place-items: center;" aria-label="Visited">
+              <svg width="18" height="18" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M232.49,80.49l-128,128a12,12,0,0,1-17,0l-56-56a12,12,0,1,1,17-17L96,183,215.51,63.51a12,12,0,0,1,17,17Z"></path></svg>
+            </span>
+          </sc-if>
+        </button>
+      </sc-for>
+    </div>
+    </sc-if>
+  </div>
+  </sc-if>
+
+  <sc-if value="{{is.tabProfile}}" hint-placeholder-val="{{no}}">
+  <div class="ts-enter" style="padding: 24px 20px 32px; display: flex; flex-direction: column; gap: 32px;">
+    <div style="display: flex; justify-content: space-between; align-items: center;">
+      <h1 style="margin: 0; font-size: 32px; line-height: 36px; font-weight: 800; letter-spacing: -0.02em;">you</h1>
+      <x-import component-from-global-scope="TopSpot.Button" variant="ghost" size="sm" on-click="{{resetAll}}">reset my taste</x-import>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 22px;">
+      <div style="padding: 20px; border-radius: var(--radius-card); background: var(--accent); color: #ffffff; display: flex; flex-direction: column; gap: 16px;">
+        <div style="display: flex; justify-content: space-between; align-items: flex-end; gap: 12px;">
+          <div style="display: flex; flex-direction: column;">
+            <span style="font-size: 15px; font-weight: 700; color: #e3e8ff;">spot passport</span>
+            <span style="font-size: 64px; line-height: 60px; font-weight: 800; letter-spacing: -0.03em; font-variant-numeric: tabular-nums;">{{stats.stamps}}</span>
+            <span style="font-size: 14px; font-weight: 600; color: #e3e8ff;">{{stampWord}}</span>
+          </div>
+          <div style="display: flex; flex-direction: column; align-items: flex-end; text-align: right;">
+            <span style="font-size: 24px; line-height: 26px; font-weight: 800; font-variant-numeric: tabular-nums;">{{units.count}}<span style="font-size: 15px; font-weight: 700; color: #e3e8ff;"> / 74</span></span>
+            <span style="font-size: 13px; color: #e3e8ff;">regional units</span>
+          </div>
+        </div>
+        <div aria-hidden="true" style="height: 6px; background: rgba(255,255,255,0.28);"><div style="height: 100%; width: {{units.pct}}%; background: #ffffff; transition: width 500ms ease;"></div></div>
+        <span style="font-size: 14px; line-height: 20px; color: #e3e8ff;">A stamp for every spot you actually stood at, confirmed by your location. Stamps count more than likes when top spot picks your next card.</span>
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px 10px;">
+        <sc-for list="{{stampList}}" as="st" hint-placeholder-count="0">
+          <button type="button" onClick="{{st.open}}" aria-label="{{st.aria}}" style="padding: 0; border: 0; background: transparent; color: var(--ink); display: flex; flex-direction: column; align-items: center; gap: 8px; cursor: pointer; font-family: var(--font-sans);">
+            <span class="ts-stamp" style="--r: {{st.rot}}deg; display: block; width: 96px; height: 96px; padding: 4px; box-sizing: border-box; border-radius: var(--radius-pill); border: 1.5px dashed var(--ink-muted);">
+              <span style="display: block; width: 100%; height: 100%; border-radius: var(--radius-pill); overflow: hidden; box-shadow: inset 0 0 0 3px var(--golden); position: relative;">
+                <dc-import name="Scene" spot="{{st.spot}}" uid="{{st.uid}}" w="{{w84}}" h="{{w84}}" hint-size="84px,84px"></dc-import>
+                <span style="position: absolute; inset: 0; border-radius: var(--radius-pill); box-shadow: inset 0 0 0 3px var(--golden);"></span>
+              </span>
+            </span>
+            <span style="font-size: 13px; line-height: 16px; font-weight: 700; text-align: center; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;">{{st.spot.name}}</span>
+            <span style="margin-top: -4px; font-size: 12px; color: var(--ink-muted); text-align: center; font-variant-numeric: tabular-nums;">{{st.date}}</span>
+          </button>
+        </sc-for>
+        <sc-for list="{{emptySlots}}" as="es" hint-placeholder-count="3">
+          <div aria-hidden="true" style="display: flex; flex-direction: column; align-items: center; gap: 8px;">
+            <span style="width: 96px; height: 96px; box-sizing: border-box; border-radius: var(--radius-pill); border: 1.5px dashed var(--line); display: grid; place-items: center; color: var(--ink-muted); font-size: 12px; font-weight: 600; text-align: center; padding: 12px;">{{es.label}}</span>
+          </div>
+        </sc-for>
+      </div>
+      <sc-if value="{{noStamps}}" hint-placeholder-val="{{yes}}">
+        <span style="font-size: 14px; line-height: 20px; color: var(--ink-muted);">Open a spot from your must-visit list when you are standing at it and tap "i'm here". It lands here as your first stamp.</span>
+      </sc-if>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 14px;">
+      <div style="display: flex; flex-direction: column; gap: 4px;"><strong style="font-size: 20px; font-weight: 800;">your taste</strong><span style="font-size: 14px; line-height: 20px; color: var(--ink-muted);">Built from {{stats.swipes}} swipes. It moves every time you swipe.</span></div>
+      <sc-for list="{{tasteAll}}" as="t" hint-placeholder-count="8">
+        <div style="display: grid; grid-template-columns: 96px minmax(0, 1fr) 30px; gap: 12px; align-items: center;">
+          <span style="font-size: 14px; font-weight: 600;">{{t.label}}</span>
+          <div style="height: 8px; background: var(--surface-sunk);"><div style="height: 100%; width: {{t.pct}}%; background: var(--accent); transition: width 400ms ease;"></div></div>
+          <span style="font-size: 13px; color: var(--ink-muted); text-align: right; font-variant-numeric: tabular-nums;">{{t.pct}}</span>
+        </div>
+      </sc-for>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 10px;">
+      <div style="display: flex; flex-direction: column; gap: 4px;"><strong style="font-size: 20px; font-weight: 800;">home city</strong><span style="font-size: 14px; color: var(--ink-muted);">Every distance is measured from here.</span></div>
+      <div class="ts-chips">
+        <sc-for list="{{cities}}" as="c" hint-placeholder-count="4">
+          <x-import component-from-global-scope="TopSpot.Chip" selected="{{c.sel}}" on-click="{{c.pick}}">{{c.label}}</x-import>
+        </sc-for>
+      </div>
+    </div>
+    <sc-if value="{{hasUploads}}" hint-placeholder-val="{{no}}">
+      <div style="display: flex; flex-direction: column; gap: 12px;">
+        <div style="display: flex; justify-content: space-between; align-items: baseline;">
+          <strong style="font-size: 20px; font-weight: 800;">first explorer</strong>
+          <span style="font-size: 32px; line-height: 32px; font-weight: 800; color: var(--accent-ink); font-variant-numeric: tabular-nums;">{{explorerCount}}</span>
+        </div>
+        <span style="font-size: 14px; line-height: 20px; color: var(--ink-muted);">You were the first person to add these spots. Your name stays on them for good.</span>
+        <sc-for list="{{myUploads}}" as="mu" hint-placeholder-count="1">
+          <div style="display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 12px; align-items: center;">
+            <span style="display: block; width: 64px; height: 64px; border-radius: var(--radius-field); overflow: hidden;"><dc-import name="Scene" spot="{{mu}}" uid="{{mu.uid}}" w="{{w64}}" h="{{w64}}" hint-size="64px,64px"></dc-import></span>
+            <span style="display: flex; flex-direction: column;"><strong style="font-size: 15px;">{{mu.name}}</strong><span style="font-size: 13px; color: var(--ink-muted);">{{mu.unit}} · first explorer: you</span></span>
+          </div>
+        </sc-for>
+      </div>
+    </sc-if>
+  </div>
+  </sc-if>
+</div>
+</sc-if>
+
+<sc-if value="{{is.app}}" hint-placeholder-val="{{no}}">
+<nav aria-label="Main" style="position: absolute; left: 0; right: 0; bottom: 0; z-index: 10; height: 72px; box-sizing: border-box; border-top: 1px solid var(--line); background: var(--bg); display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); padding: 0 4px 6px;">
+  <sc-for list="{{tabs}}" as="tb" hint-placeholder-count="5">
+    <button type="button" aria-label="{{tb.label}}" aria-current="{{tb.current}}" onClick="{{tb.pick}}" style="border: 0; background: transparent; color: {{tb.fg}}; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; cursor: pointer; font-family: var(--font-sans); font-size: 11px; font-weight: 700;">
+      <sc-if value="{{tb.isAdd}}" hint-placeholder-val="{{no}}">
+        <span style="width: 52px; height: 36px; border-radius: var(--radius-pill); background: {{tb.addBg}}; color: {{tb.addFg}}; display: grid; place-items: center;">
+          <svg width="22" height="22" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="{{tb.d}}"></path></svg>
+        </span>
+      </sc-if>
+      <sc-if value="{{tb.notAdd}}" hint-placeholder-val="{{yes}}">
+        <svg width="24" height="24" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="{{tb.d}}"></path></svg>
+        <span>{{tb.label}}</span>
+      </sc-if>
+    </button>
+  </sc-for>
+</nav>
+</sc-if>
+
+<sc-if value="{{showSavedGuide}}" hint-placeholder-val="{{no}}">
+<div class="ts-coach" role="dialog" aria-label="Tip: map view" style="position: absolute; inset: 0; z-index: 40;">
+  <button type="button" aria-label="Try the map view" onClick="{{guideTry}}" style="position: absolute; left: 268px; top: 18px; width: 108px; height: 56px; padding: 0; border: 2px solid #ffffff; border-radius: var(--radius-pill); background: transparent; box-shadow: 0 0 0 2000px rgba(0, 0, 0, 0.78); cursor: pointer;"></button>
+  <div style="position: absolute; right: 16px; top: 90px; width: 264px; padding: 18px; border-radius: var(--radius-card); background: var(--surface); color: var(--ink); display: flex; flex-direction: column; gap: 12px;">
+    <span aria-hidden="true" style="position: absolute; top: -8px; right: 44px; width: 16px; height: 16px; background: var(--surface); transform: rotate(45deg);"></span>
+    <strong style="font-size: 20px; line-height: 24px; font-weight: 800;">your spots, on a map</strong>
+    <span style="font-size: 15px; line-height: 21px; color: var(--ink-muted);">Switch here between the list and a map of Greece with every spot you liked, saved or stood at.</span>
+    <div style="display: flex; gap: 8px; justify-content: flex-end;">
+      <x-import component-from-global-scope="TopSpot.Button" variant="ghost" size="sm" on-click="{{guideDone}}">got it</x-import>
+      <x-import component-from-global-scope="TopSpot.Button" variant="primary" size="sm" on-click="{{guideTry}}">show the map</x-import>
+    </div>
+  </div>
+</div>
+</sc-if>
+
+<sc-if value="{{filtersOpen}}" hint-placeholder-val="{{no}}">
+<div class="ts-fade" style="position: absolute; inset: 0; z-index: 20;">
+  <button type="button" aria-label="Close filters" onClick="{{closeFilters}}" style="position: absolute; inset: 0; border: 0; padding: 0; background: #000000; opacity: 0.6; cursor: pointer;"></button>
+  <div role="dialog" aria-label="Filters" class="ts-rise" style="position: absolute; left: 0; right: 0; bottom: 0; padding: 24px 20px 28px; border-radius: var(--radius-card) var(--radius-card) 0 0; background: var(--surface); display: flex; flex-direction: column; gap: 22px;">
+    <div style="display: flex; justify-content: space-between; align-items: center;">
+      <h2 style="margin: 0; font-size: 24px; line-height: 28px; font-weight: 800;">filters</h2>
+      <button type="button" aria-label="Close filters" onClick="{{closeFilters}}" style="width: 44px; height: 44px; border: 0; background: transparent; color: var(--ink); display: grid; place-items: center; cursor: pointer;">
+        <svg width="20" height="20" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M208.49,191.51a12,12,0,0,1-17,17L128,145,64.49,208.49a12,12,0,0,1-17-17L111,128,47.51,64.49a12,12,0,0,1,17-17L128,111l63.51-63.52a12,12,0,0,1,17,17L145,128Z"></path></svg>
+      </button>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 10px;">
+      <span style="font-size: 15px; font-weight: 700;">how far from {{city}}</span>
+      <div class="ts-chips">
+        <sc-for list="{{distChips}}" as="d" hint-placeholder-count="4">
+          <x-import component-from-global-scope="TopSpot.Chip" selected="{{d.sel}}" on-click="{{d.pick}}">{{d.label}}</x-import>
+        </sc-for>
+      </div>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 10px;">
+      <span style="font-size: 15px; font-weight: 700;">show me</span>
+      <div class="ts-chips">
+        <sc-for list="{{catChips}}" as="c" hint-placeholder-count="4">
+          <x-import component-from-global-scope="TopSpot.Chip" selected="{{c.sel}}" on-click="{{c.pick}}">{{c.label}}</x-import>
+        </sc-for>
+      </div>
+    </div>
+    <p style="margin: 0; font-size: 14px; color: var(--ink-muted); font-variant-numeric: tabular-nums;">{{draftCount}}</p>
+    <div style="display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 10px;">
+      <x-import component-from-global-scope="TopSpot.Button" variant="secondary" block="{{yes}}" on-click="{{resetFilters}}">reset</x-import>
+      <x-import component-from-global-scope="TopSpot.Button" variant="primary" block="{{yes}}" on-click="{{applyFilters}}">apply filters</x-import>
+    </div>
+  </div>
+</div>
+</sc-if>
+
+<sc-if value="{{hasDetail}}" hint-placeholder-val="{{no}}">
+<div role="dialog" aria-label="Spot details" class="ts-rise" style="position: absolute; inset: 0; z-index: 30; background: var(--bg); overflow-y: auto;">
+  <div data-theme="dark" style="position: relative; height: 380px;">
+    <dc-import name="Scene" spot="{{detail}}" uid="detail" w="{{w390}}" h="{{h380}}" hint-size="390px,380px"></dc-import>
+    <button type="button" aria-label="Back" onClick="{{closeDetail}}" style="position: absolute; top: 16px; left: 16px; width: 44px; height: 44px; border-radius: var(--radius-pill); border: 0; background: #0a0a0a; color: #ffffff; display: grid; place-items: center; cursor: pointer;">
+      <svg width="20" height="20" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M228,128a12,12,0,0,1-12,12H69l51.52,51.51a12,12,0,0,1-17,17l-72-72a12,12,0,0,1,0-17l72-72a12,12,0,0,1,17,17L69,116H216A12,12,0,0,1,228,128Z"></path></svg>
+    </button>
+  </div>
+  <div style="padding: 24px 20px 40px; display: flex; flex-direction: column; gap: 22px;">
+    <div style="display: flex; flex-direction: column;">
+      <span style="font-size: 48px; line-height: 46px; font-weight: 800; letter-spacing: -0.03em; font-variant-numeric: tabular-nums;">{{detail.kmLabel}}</span>
+      <span style="margin-top: 4px; font-size: 14px; color: var(--ink-muted);">{{detail.unit}}</span>
+      <h2 style="margin: 18px 0 0; font-size: 26px; line-height: 30px; font-weight: 800; letter-spacing: -0.01em;">{{detail.name}}</h2>
+      <span style="margin-top: 2px; font-size: 15px; color: var(--ink-muted);">{{detail.latin}}</span>
+    </div>
+    <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);">
+      <div style="padding: 14px 12px 14px 0; display: flex; flex-direction: column; gap: 2px; border-right: 1px solid var(--line);">
+        <sc-if value="{{detail.hasRating}}" hint-placeholder-val="{{yes}}">
+          <span style="display: inline-flex; align-items: center; gap: 6px; font-size: 24px; line-height: 28px; font-weight: 800; font-variant-numeric: tabular-nums;"><svg width="20" height="20" viewBox="0 0 256 256" fill="var(--golden)" aria-hidden="true"><path d="M234.29,114.85l-45,38.83L203,211.75a16.4,16.4,0,0,1-24.5,17.82L128,198.49,77.47,229.57A16.4,16.4,0,0,1,53,211.75l13.76-58.07-45-38.83A16.46,16.46,0,0,1,31.08,86l59-4.76,22.76-55.08a16.36,16.36,0,0,1,30.27,0l22.75,55.08,59,4.76a16.46,16.46,0,0,1,9.37,28.86Z"></path></svg>{{detail.rt.avgLabel}}</span>
+          <span style="font-size: 13px; color: var(--ink-muted); font-variant-numeric: tabular-nums;">{{detail.rt.countLabel}}, on site</span>
+        </sc-if>
+        <sc-if value="{{detail.noRating}}" hint-placeholder-val="{{no}}">
+          <span style="font-size: 15px; line-height: 20px; font-weight: 700;">no ratings yet</span>
+          <span style="font-size: 13px; color: var(--ink-muted);">Be there to rate it first.</span>
+        </sc-if>
+      </div>
+      <div style="padding: 14px 0 14px 14px; display: flex; flex-direction: column; gap: 2px; min-width: 0;">
+        <span style="display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; color: var(--ink-muted);"><svg width="14" height="14" viewBox="0 0 256 256" fill="var(--accent-ink)" aria-hidden="true"><path d="M232,56V176a8,8,0,0,1-2.76,6c-15.28,13.23-29.89,18-43.82,18-18.91,0-36.57-8.74-53-16.85C105.87,170,82.79,158.61,56,179.77V224a8,8,0,0,1-16,0V56a8,8,0,0,1,2.77-6h0c36-31.18,68.31-15.21,96.79-1.12C167,62.46,190.79,74.2,218.76,50A8,8,0,0,1,232,56Z"></path></svg>first explorer</span>
+        <span style="font-size: 16px; line-height: 22px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">{{detail.explorerName}}</span>
+        <span style="font-size: 13px; color: var(--ink-muted);">{{detail.explorerWhen}}</span>
+      </div>
+    </div>
+    <div style="padding: 18px; border-radius: var(--radius-card); background: var(--accent-tint); color: var(--accent-deep); display: flex; flex-direction: column; gap: 10px;">
+      <strong style="font-size: 36px; line-height: 36px; font-weight: 800; font-variant-numeric: tabular-nums;">{{detail.matchPct}}% match</strong>
+      <div style="height: 8px; background: var(--bg);"><div style="height: 100%; width: {{detail.matchPct}}%; background: var(--accent); transition: width 500ms ease;"></div></div>
+      <span style="font-size: 15px; line-height: 21px;">{{detail.why}}</span>
+    </div>
+    <p style="margin: 0; font-size: 16px; line-height: 24px;">{{detail.desc}}</p>
+    <span style="font-size: 14px; font-weight: 600; color: var(--ink-muted);">{{detail.season}}</span>
+    <sc-if value="{{verify.checking}}" hint-placeholder-val="{{no}}">
+      <div role="status" class="ts-searching" style="padding: 16px; border-radius: var(--radius-card); background: var(--surface-sunk); font-size: 15px; font-weight: 600; animation: ts-search 1.2s ease-in-out infinite;">checking that you're at this spot…</div>
+    </sc-if>
+    <sc-if value="{{verify.done}}" hint-placeholder-val="{{no}}">
+      <div role="status" style="display: flex; align-items: center; gap: 12px; padding: 16px; border-radius: var(--radius-card); background: var(--golden); color: var(--on-golden);">
+        <svg width="28" height="28" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" style="flex: none;"><path d="M232.49,80.49l-128,128a12,12,0,0,1-17,0l-56-56a12,12,0,1,1,17-17L96,183,215.51,63.51a12,12,0,0,1,17,17Z"></path></svg>
+        <span style="font-size: 15px; line-height: 20px; font-weight: 700;">Stamped in your passport. Spots like this one now rank higher for you.</span>
+      </div>
+    </sc-if>
+    <sc-if value="{{canRate}}" hint-placeholder-val="{{no}}">
+      <div role="group" aria-label="Rate this spot" style="display: flex; flex-direction: column; gap: 10px; padding: 18px; border-radius: var(--radius-card); background: var(--surface); border: 1px solid var(--line);">
+        <strong style="font-size: 17px; font-weight: 800;">you're here. how is it?</strong>
+        <div onMouseLeave="{{clearHover}}" style="display: flex; gap: 4px;">
+          <sc-for list="{{stars}}" as="sr" hint-placeholder-count="5">
+            <button type="button" aria-label="{{sr.label}}" onClick="{{sr.pick}}" onMouseEnter="{{sr.hover}}" onFocus="{{sr.hover}}" class="ts-star" style="width: 52px; height: 52px; border: 0; background: transparent; color: var(--golden); display: grid; place-items: center; cursor: pointer; padding: 0;">
+              <svg width="36" height="36" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="{{sr.d}}"></path></svg>
+            </button>
+          </sc-for>
+        </div>
+        <span style="font-size: 14px; font-weight: 700; min-height: 20px;">{{hoverLabel}}</span>
+        <span style="font-size: 13px; line-height: 18px; color: var(--ink-muted);">Stars only, no text. You can rate a spot once, and only while you're standing at it.</span>
+      </div>
+    </sc-if>
+    <sc-if value="{{hasMyRating}}" hint-placeholder-val="{{no}}">
+      <div style="display: flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 700;">
+        <span style="display: inline-flex; gap: 2px; color: var(--golden);">
+          <sc-for list="{{myStars}}" as="ms" hint-placeholder-count="5">
+            <svg width="18" height="18" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" style="opacity: {{ms.op}};"><path d="M234.29,114.85l-45,38.83L203,211.75a16.4,16.4,0,0,1-24.5,17.82L128,198.49,77.47,229.57A16.4,16.4,0,0,1,53,211.75l13.76-58.07-45-38.83A16.46,16.46,0,0,1,31.08,86l59-4.76,22.76-55.08a16.36,16.36,0,0,1,30.27,0l22.75,55.08,59,4.76a16.46,16.46,0,0,1,9.37,28.86Z"></path></svg>
+          </sc-for>
+        </span>
+        <span>{{myRatingLabel}}</span>
+      </div>
+    </sc-if>
+    <sc-if value="{{detailState}}" hint-placeholder-val="{{no}}">
+      <span style="font-size: 14px; font-weight: 700; color: var(--accent-ink);">{{detailStateLabel}}</span>
+    </sc-if>
+    <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px;">
+      <x-import component-from-global-scope="TopSpot.Button" variant="secondary" block="{{yes}}" on-click="{{detailLike}}">like it</x-import>
+      <x-import component-from-global-scope="TopSpot.Button" variant="primary" block="{{yes}}" on-click="{{detailMust}}">add to must-visit</x-import>
+    </div>
+    <sc-if value="{{canStamp}}" hint-placeholder-val="{{no}}">
+      <x-import component-from-global-scope="TopSpot.Button" variant="secondary" block="{{yes}}" on-click="{{stampHere}}">i'm here, stamp it</x-import>
+    </sc-if>
+    <a href="{{detail.maps}}" target="_blank" rel="noopener" style="font-size: 15px; font-weight: 700;">open in google maps</a>
+    <span style="font-size: 12px; line-height: 16px; color: var(--ink-muted);">Prototype: location checks are simulated. Ratings and first explorers are sample data, except the ones you add.</span>
+  </div>
+</div>
+</sc-if>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["dark","light"],"default":"dark"},"startAt":{"editor":"enum","options":["welcome","app"],"default":"welcome"},"gps":{"editor":"enum","options":["locks on","no signal"],"default":"locks on"},"$preview":{"width":390,"height":844}}'>
+var AXES = ['sea','nature','city','view','sunset','calm','adventure','romantic'];
+var AXIS_LABEL = { sea: 'sea', nature: 'nature', city: 'city', view: 'big views', sunset: 'sunsets', calm: 'quiet', adventure: 'adventure', romantic: 'romantic' };
+var AXIS_ADJ = { sea: 'seaside', nature: 'wild', city: 'city', view: 'high-up', sunset: 'sunset', calm: 'quiet', adventure: 'adventurous', romantic: 'romantic' };
+var CAT_LABEL = { view: 'views', beach: 'beaches', nature: 'nature', city: 'city' };
+var CITIES = { Athens: [37.9838, 23.7275], Thessaloniki: [40.6401, 22.9444], Patras: [38.2466, 21.7346], Heraklion: [35.3387, 25.1442] };
+var DIST = [ { id: 'near', label: 'under 20 km', km: 20 }, { id: 'day', label: 'day trip', km: 150 }, { id: 'weekend', label: 'weekend', km: 400 }, { id: 'all', label: 'all greece', km: 1e9 } ];
+var SEASON_F = { beach: { winter: 0.6, spring: 0.8, summer: 1, autumn: 0.75 }, nature: { winter: 0.8, spring: 1, summer: 0.85, autumn: 1 }, view: { winter: 1, spring: 1, summer: 1, autumn: 1 }, city: { winter: 1, spring: 0.95, summer: 0.9, autumn: 1 } };
+var SEASON_NOTE = { beach: 'best in summer', nature: 'best in spring and autumn', view: 'good all year', city: 'good all year' };
+var PATH = {
+  compassF: 'M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm51.58,57.79-32,64a4.08,4.08,0,0,1-1.79,1.79l-64,32a4,4,0,0,1-5.37-5.37l32-64a4.08,4.08,0,0,1,1.79-1.79l64-32A4,4,0,0,1,179.58,81.79Z',
+  compassB: 'M128,20A108,108,0,1,0,236,128,108.12,108.12,0,0,0,128,20Zm0,192a84,84,0,1,1,84-84A84.09,84.09,0,0,1,128,212ZM163.27,77l-56,24a12,12,0,0,0-6.3,6.3l-24,56A12,12,0,0,0,92.73,179l56-24a12,12,0,0,0,6.3-6.3l24-56A12,12,0,0,0,163.27,77Zm-28.41,57.89-24,10.29,10.29-24,24-10.29Z',
+  trophyF: 'M232,64H208V48a8,8,0,0,0-8-8H56a8,8,0,0,0-8,8V64H24A16,16,0,0,0,8,80V96a40,40,0,0,0,40,40h3.65A80.13,80.13,0,0,0,120,191.61V216H96a8,8,0,0,0,0,16h64a8,8,0,0,0,0-16H136V191.58c31.94-3.23,58.44-25.64,68.08-55.58H208a40,40,0,0,0,40-40V80A16,16,0,0,0,232,64ZM48,120A24,24,0,0,1,24,96V80H48v32q0,4,.39,8ZM232,96a24,24,0,0,1-24,24h-.5a81.81,81.81,0,0,0,.5-8.9V80h24Z',
+  trophyB: 'M232,60H212V48a12,12,0,0,0-12-12H56A12,12,0,0,0,44,48V60H24A20,20,0,0,0,4,80V96a44.05,44.05,0,0,0,44,44h.77A84.18,84.18,0,0,0,116,195.15V212H96a12,12,0,0,0,0,24h64a12,12,0,0,0,0-24H140V195.11c30.94-4.51,56.53-26.2,67-55.11h1a44.05,44.05,0,0,0,44-44V80A20,20,0,0,0,232,60ZM28,96V84H44v28c0,1.21,0,2.41.09,3.61A20,20,0,0,1,28,96Zm160,15.1c0,33.33-26.710,60.65-59.54,60.9A60,60,0,0,1,68,112V60H188ZM228,96a20,20,0,0,1-16.12,19.62c.08-1.5.12-3,.12-4.52V84h16Z',
+  cameraF: 'M208,56H180.28L166.65,35.56A8,8,0,0,0,160,32H96a8,8,0,0,0-6.65,3.56L75.71,56H48A24,24,0,0,0,24,80V192a24,24,0,0,0,24,24H208a24,24,0,0,0,24-24V80A24,24,0,0,0,208,56Zm-44,76a36,36,0,1,1-36-36A36,36,0,0,1,164,132Z',
+  bookmarkF: 'M184,32H72A16,16,0,0,0,56,48V224a8,8,0,0,0,12.24,6.78L128,193.43l59.77,37.35A8,8,0,0,0,200,224V48A16,16,0,0,0,184,32Z',
+  bookmarkB: 'M184,28H72A20,20,0,0,0,52,48V224a12,12,0,0,0,18.36,10.18l57.63-36,57.65,36A12,12,0,0,0,204,224V48A20,20,0,0,0,184,28Zm-4,174.35-45.65-28.53a12,12,0,0,0-12.72,0L76,202.35V52H180Z',
+  userF: 'M230.93,220a8,8,0,0,1-6.93,4H32a8,8,0,0,1-6.92-12c15.23-26.33,38.7-45.21,66.09-54.16a72,72,0,1,1,73.66,0c27.39,8.95,50.86,27.830,66.09,54.16A8,8,0,0,1,230.93,220Z',
+  userB: 'M234.38,210a123.36,123.36,0,0,0-60.78-53.23,76,76,0,1,0-91.2,0A123.36,123.36,0,0,0,21.62,210a12,12,0,1,0,20.77,12c18.12-31.32,50.12-50,85.61-50s67.49,18.69,85.61,50a12,12,0,0,0,20.77-12ZM76,96a52,52,0,1,1,52,52A52.06,52.06,0,0,1,76,96Z'
+};
+
+function S(id, name, latin, unit, lat, lng, cat, time, flag, v, st, desc) {
+  var vibe = {}; AXES.forEach(function (a, i) { vibe[a] = v[i]; });
+  return { id: id, name: name, latin: latin, unit: unit, lat: lat, lng: lng, cat: cat, time: time, ruin: flag === 'ruin', water: flag === 'water', vibe: vibe,
+    stats: { views: st[0], likes: st[1], musts: st[2], nopes: st[3], tw: st[4], lw: st[5] }, desc: desc };
+}
+// Every entry is one exact place you can stand at. Stats are sample values for the prototype only.
+//                                                                                                     sea  nat  city view sun calm adv  rom
+var SPOTS = [
+  S('sounio', 'Ναός του Ποσειδώνα', 'Temple of Poseidon, Sounio', 'East Attica', 37.650, 24.024, 'view', 'golden', 'ruin', [0.7,0.3,0,0.9,1,0.4,0.2,0.9], [18200,4100,1900,600,120,140], 'Marble columns on the cliff edge. The sun drops into the Aegean right behind them.'),
+  S('lycabettus', 'Άγιος Γεώργιος Λυκαβηττού', 'St George chapel, Lycabettus summit', 'Central Athens', 37.982, 23.743, 'view', 'dusk', '', [0.1,0.3,0.8,1,0.9,0.3,0.3,0.8], [15400,3300,900,900,90,110], 'The white chapel on the top of the hill. All of Athens, the Acropolis and the sea in one turn of the head.'),
+  S('agsimeon', 'Άγιος Συμεών', 'St Simeon church, Anafiotika', 'Central Athens', 37.973, 23.727, 'city', 'day', '', [0,0.1,1,0.3,0.3,0.6,0.2,0.7], [9800,2600,700,500,140,70], 'A tiny church at the top of the Anafiotika steps, under the Acropolis rock.'),
+  S('vouliagmeni', 'Λίμνη Βουλιαγμένης', 'Lake Vouliagmeni', 'East Attica', 37.807, 23.785, 'nature', 'day', 'water', [0.6,0.6,0.1,0.2,0.2,0.7,0.1,0.5], [7600,1700,400,600,40,45], 'A brackish lake under a limestone cliff, warm enough to swim in most of the year.'),
+  S('kaisariani', 'Μονή Καισαριανής', 'Kaisariani Monastery', 'Central Athens', 37.960, 23.797, 'nature', 'day', 'ruin', [0,0.9,0.1,0.4,0.2,0.9,0.4,0.4], [1200,380,120,50,30,12], 'A Byzantine monastery in the pine forest on Hymettus, twenty minutes from Syntagma.'),
+  S('philopappou', 'Μνημείο Φιλοπάππου', 'Philopappos Monument', 'Central Athens', 37.968, 23.719, 'view', 'golden', 'ruin', [0.1,0.4,0.6,0.9,0.8,0.6,0.2,0.7], [5400,1900,600,260,95,60], 'A Roman monument on the hilltop, with the Parthenon at eye level across the valley.'),
+  S('legrena', 'Παραλία Λεγρενών', 'Legrena Beach', 'East Attica', 37.663, 24.000, 'beach', 'day', '', [1,0.3,0,0.3,0.5,0.7,0.3,0.5], [900,290,80,40,22,9], 'A small pebble cove past Sounio. Clear water and far fewer people than the beaches before it.'),
+  S('bafi', 'Καταφύγιο Μπάφι', 'Bafi Refuge, Parnitha', 'East Attica', 38.170, 23.720, 'nature', 'blue', '', [0,1,0,0.7,0.4,0.7,0.8,0.3], [2100,520,140,230,18,20], 'A stone mountain hut in the fir forest, 1,160 m up. Deer cross the path at dusk.'),
+  S('kallimarmaro', 'Παναθηναϊκό Στάδιο', 'Panathenaic Stadium, top row', 'Central Athens', 37.968, 23.741, 'city', 'dusk', '', [0,0.1,1,0.4,0.4,0.4,0.2,0.5], [6200,1200,200,900,60,75], 'The all-marble stadium of the 1896 Olympics. Sit on the top row as the lights come on.'),
+  S('agiasofia', 'Αγία Σοφία Μονεμβασιάς', 'Hagia Sophia, Monemvasia upper town', 'Laconia', 36.689, 23.054, 'view', 'golden', 'ruin', [0.8,0.3,0.3,1,0.7,0.8,0.5,0.9], [11200,3400,2100,300,160,120], 'A Byzantine church on the edge of the rock, with the open sea straight below.'),
+  S('navagio', 'Ναυάγιο', 'Navagio Beach', 'Zakynthos', 37.859, 20.625, 'beach', 'day', '', [1,0.5,0,0.9,0.4,0.3,0.7,0.6], [21000,4800,2600,1500,110,150], 'A shipwreck on white sand inside towering cliffs. Best seen from the platform on the edge above.'),
+  S('oiacastle', 'Κάστρο της Οίας', 'Oia Castle', 'Thira', 36.461, 25.373, 'view', 'golden', 'ruin', [0.8,0.1,0.5,1,1,0.2,0.1,1], [26000,5200,2900,2200,130,160], 'The castle ruin at the tip of Oia, the classic caldera sunset point. Arrive an hour early.'),
+  S('megalometeoro', 'Μονή Μεγάλου Μετεώρου', 'Great Meteoron Monastery', 'Trikala', 39.721, 21.626, 'view', 'golden', 'ruin', [0,0.8,0.1,1,0.6,0.7,0.7,0.6], [19500,5100,3100,500,170,140], 'The largest monastery on the rock pillars, reached by 300 steps cut into the stone.'),
+  S('oxya', 'Θέα Οξιάς', 'Oxya viewpoint, Vikos Gorge', 'Ioannina', 39.900, 20.770, 'nature', 'day', '', [0,1,0,1,0.3,0.8,1,0.3], [4300,1500,900,200,80,35], 'A rock ledge over the deepest part of the Vikos Gorge, a short walk from the road above Monodendri.'),
+  S('balos', 'Μπάλος', 'Balos Lagoon', 'Chania', 35.585, 23.586, 'beach', 'day', '', [1,0.5,0,0.7,0.4,0.4,0.5,0.6], [14800,3900,2200,700,100,110], 'A shallow turquoise lagoon with pink sand at the edges. Reached by boat or a dirt road and a steep path.'),
+  S('trigonion', 'Πύργος Τριγωνίου', 'Trigonion Tower, Ano Poli', 'Thessaloniki', 40.643, 22.962, 'view', 'dusk', 'ruin', [0.4,0.1,0.8,0.9,0.7,0.5,0.2,0.6], [3900,1300,300,300,75,30], 'The round Byzantine tower at the top of the old walls, looking down over the whole gulf.'),
+  S('palamidi', 'Παλαμήδι', 'Palamidi Fortress', 'Argolis', 37.561, 22.807, 'view', 'golden', 'ruin', [0.6,0.2,0.5,0.9,0.7,0.4,0.6,0.6], [6100,1800,600,400,50,55], 'A Venetian fortress 999 steps above Nafplio and the bay.'),
+  S('plastiradam', 'Φράγμα Πλαστήρα', 'Lake Plastira dam', 'Karditsa', 39.240, 21.740, 'nature', 'blue', 'water', [0.1,0.9,0,0.6,0.6,1,0.3,0.6], [1500,520,210,80,40,15], 'The arched dam at the south end of the lake, still and silver in the early morning.'),
+  S('sarakiniko', 'Σαρακήνικο', 'Sarakiniko Beach', 'Milos', 36.758, 24.428, 'beach', 'day', '', [0.9,0.4,0,0.6,0.4,0.5,0.6,0.5], [12500,3600,1800,600,90,100], 'White volcanic rock shaped by the wind. Swimming here feels like swimming off the moon.'),
+  S('enipeas', 'Καταρράκτης Ενιπέα', 'Enipeas waterfall, Prionia', 'Pieria', 40.084, 22.383, 'nature', 'blue', 'water', [0.1,1,0,0.5,0.2,0.7,0.9,0.3], [8800,2400,1500,400,60,70], 'The waterfall next to the Prionia trailhead, where the main path up Olympus begins.'),
+  S('miaouli', 'Πλατεία Μιαούλη', 'Miaouli Square, Ermoupoli', 'Syros', 37.444, 24.942, 'city', 'dusk', '', [0.5,0,0.9,0.4,0.4,0.6,0.1,0.7], [2400,900,300,120,55,20], 'A marble square in front of the neoclassical town hall. It fills up with families every evening.'),
+  S('portokatsiki', 'Πόρτο Κατσίκι', 'Porto Katsiki Beach', 'Lefkada', 38.601, 20.546, 'beach', 'golden', '', [1,0.4,0,0.9,0.7,0.3,0.5,0.6], [13400,3500,1700,800,70,90], 'A strip of beach under steep white cliffs that glow in the late afternoon.'),
+  S('areopagus', 'Άρειος Πάγος', 'Areopagus Rock', 'Central Athens', 37.972, 23.723, 'view', 'golden', 'ruin', [0,0.1,0.8,0.8,0.9,0.3,0.1,0.7], [8100,2100,500,600,50,65], 'Slippery marble rock right below the Acropolis. Locals climb up for the sunset.'),
+  S('panagiafol', 'Παναγία Φολεγάνδρου', 'Panagia church above Chora', 'Thira', 36.624, 24.921, 'view', 'dusk', '', [0.7,0.3,0.2,0.8,0.7,0.9,0.4,0.9], [1900,760,420,70,45,18], 'The white church on the hill above Folegandros Chora, at the top of a zigzag path.')
+];
+// Sample star ratings and first explorers for the prototype (labelled as sample in the UI).
+var SAMPLE_HANDLES = ['@eleni.k', '@nikos.ath', '@maria.p', '@kostas.v', '@dimitra.l', '@giorgos.m', '@anna.s', '@trail.runner'];
+var SAMPLE_MONTHS = ['Mar 2024', 'May 2024', 'Jul 2024', 'Sep 2024', 'Nov 2024', 'Feb 2025', 'Apr 2025', 'Jun 2025'];
+SPOTS.forEach(function (s, i) {
+  var st = s.stats, approval = (st.likes + st.musts) / (st.likes + st.musts + st.nopes);
+  var n = Math.round((st.likes + st.musts) / 4);
+  var avg = Math.round(Math.min(4.9, 1 + 4 * approval) * 10) / 10;
+  s.rating = { n: n, sum: avg * n, tw: Math.round(st.tw / 3), lw: Math.round(st.lw / 3) };
+  s.explorer = { handle: SAMPLE_HANDLES[i % SAMPLE_HANDLES.length], when: SAMPLE_MONTHS[(i * 3) % SAMPLE_MONTHS.length] };
+});
+var BY_ID = {}; SPOTS.forEach(function (s) { BY_ID[s.id] = s; });
+var STAR_FILL = 'M234.29,114.85l-45,38.83L203,211.75a16.4,16.4,0,0,1-24.5,17.82L128,198.49,77.47,229.57A16.4,16.4,0,0,1,53,211.75l13.76-58.07-45-38.83A16.46,16.46,0,0,1,31.08,86l59-4.76,22.76-55.08a16.36,16.36,0,0,1,30.27,0l22.75,55.08,59,4.76a16.46,16.46,0,0,1,9.37,28.86Z';
+var STAR_LINE = 'M243,96a20.33,20.33,0,0,0-17.74-14l-56.59-4.57L146.83,24.62a20.36,20.36,0,0,0-37.66,0L87.35,77.44,30.76,82A20.45,20.45,0,0,0,19.1,117.88l43.18,37.24-13.2,55.7A20.37,20.37,0,0,0,79.57,233L128,203.19,176.43,233a20.39,20.39,0,0,0,30.49-22.15l-13.2-55.7,43.18-37.24A20.43,20.43,0,0,0,243,96ZM172.53,141.7a12,12,0,0,0-3.84,11.86L181.58,208l-47.29-29.08a12,12,0,0,0-12.58,0L74.42,208l12.89-54.4a12,12,0,0,0-3.84-11.86L41.2,105.24l55.4-4.47a12,12,0,0,0,10.13-7.38L128,41.89l21.27,51.5a12,12,0,0,0,10.13,7.38l55.4,4.47Z';
+function project(lat, lng) {
+  var s = 2202.1218452416447, tx = -745.1257861635215, ty = 1811.6206852748371;
+  return [s * lng * Math.PI / 180 + tx, -s * Math.log(Math.tan(Math.PI / 4 + lat * Math.PI / 360)) + ty];
+}
+var CALIB = ['lycabettus','legrena','bafi','kallimarmaro','sounio','oxya','vouliagmeni','agiasofia','sarakiniko','trigonion'];
+var VIEWS = [
+  { id: 'v0', cat: 'beach', time: 'golden', ruin: false, water: false, vibe: { sea: 1 } },
+  { id: 'v1', cat: 'view', time: 'golden', ruin: true, water: false, vibe: { sea: 0.7 } },
+  { id: 'v2', cat: 'nature', time: 'day', ruin: false, water: true, vibe: { sea: 0.2 } },
+  { id: 'v3', cat: 'city', time: 'dusk', ruin: false, water: false, vibe: { sea: 0.6 } }
+];
+var FIXES = [
+  { place: 'Hydra', unit: 'Islands', lat: 37.3489, lng: 23.4683 },
+  { place: 'Pelion', unit: 'Magnesia', lat: 39.3921, lng: 23.1648 },
+  { place: 'Kalamata', unit: 'Messenia', lat: 37.0255, lng: 22.1105 },
+  { place: 'Ikaria', unit: 'Samos', lat: 37.6160, lng: 26.2900 }
+];
+
+function km(a, b) {
+  var R = 6371, toR = Math.PI / 180;
+  var dLat = (b[0] - a[0]) * toR, dLng = (b[1] - a[1]) * toR;
+  var h = Math.sin(dLat / 2) * Math.sin(dLat / 2) + Math.cos(a[0] * toR) * Math.cos(b[0] * toR) * Math.sin(dLng / 2) * Math.sin(dLng / 2);
+  return 2 * R * Math.asin(Math.sqrt(h));
+}
+function season() { var m = new Date().getMonth(); return m === 11 || m < 2 ? 'winter' : m < 5 ? 'spring' : m < 8 ? 'summer' : 'autumn'; }
+function neutralTaste() { var t = {}; AXES.forEach(function (a) { t[a] = 0.5; }); return t; }
+function clamp(x, lo, hi) { return Math.max(lo, Math.min(hi, x)); }
+function matchOf(t, v) {
+  var dot = 0, nt = 0, nv = 0;
+  AXES.forEach(function (a) { var x = t[a] - 0.5, y = (v[a] == null ? 0.5 : v[a]) - 0.5; dot += x * y; nt += x * x; nv += y * y; });
+  if (nt < 1e-6 || nv < 1e-6) return 0.5;
+  return (dot / Math.sqrt(nt * nv) + 1) / 2;
+}
+function todayLabel() { var d = new Date(); return d.getDate() + ' ' + ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][d.getMonth()]; }
+function coord(v, pos, neg) { return Math.abs(v).toFixed(4) + '° ' + (v >= 0 ? pos : neg); }
+function initialState(start) {
+  return { screen: start === 'app' ? 'app' : 'splash', tab: 'discover', taste: neutralTaste(), swiped: {}, history: [], liked: [], must: [], been: [],
+    dx: 0, dy: 0, dragging: false, flying: null, snap: false, filtersOpen: false, dist: 'all', cats: ['view','beach','nature','city'],
+    draftDist: 'all', draftCats: ['view','beach','nature','city'], detailId: null, board: 'top', savedTab: 'must', city: 'Athens',
+    gps: 'idle', flash: false, verify: null, ratings: {}, savedView: 'list', mapSel: null, savedGuide: 'unseen', beenAt: {},
+    up: { step: 'camera', name: '', cat: 'beach', vibes: [], shotAt: '' }, published: false, uploads: [] };
+}
+
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = initialState(props && props.startAt); this.start = null; this.busy = false; }
+  componentDidMount() { if (this.state.screen === 'splash') this.startSplash(); }
+  componentWillUnmount() { clearTimeout(this.ft); clearTimeout(this.gt); clearTimeout(this.vt); clearTimeout(this.st); clearTimeout(this.bt); }
+  startSplash() {
+    var self = this;
+    clearTimeout(this.st);
+    this.st = setTimeout(function () { if (self.state.screen === 'splash') self.setState({ screen: 'welcome' }); }, 1350);
+  }
+
+  allSpots() { return SPOTS.concat(this.state.uploads); }
+  find(id) { return BY_ID[id] || this.state.uploads.filter(function (u) { return u.id === id; })[0]; }
+  decorate(s, suffix) {
+    var d = km(CITIES[this.state.city], [s.lat, s.lng]);
+    return Object.assign({}, s, { km: d, kmLabel: (d < 10 ? d.toFixed(1) : Math.round(d)) + ' km', match: matchOf(this.state.taste, s.vibe), uid: s.id + (suffix || '') });
+  }
+  viewsPct() {
+    var sorted = this.allSpots().map(function (s) { return s.stats.views; }).sort(function (a, b) { return a - b; });
+    return function (v) { var i = sorted.indexOf(v); return sorted.length > 1 ? i / (sorted.length - 1) : 0.5; };
+  }
+  deck() {
+    var st = this.state, self = this;
+    if (st.screen === 'calib') return CALIB.filter(function (id) { return !st.swiped[id]; }).map(function (id) { return self.decorate(BY_ID[id]); });
+    var maxKm = DIST.filter(function (d) { return d.id === st.dist; })[0].km;
+    var pct = this.viewsPct(), sea = season();
+    var list = this.allSpots().filter(function (s) { return !st.swiped[s.id] && !s.mine && st.cats.indexOf(s.cat) >= 0; })
+      .map(function (s) { return self.decorate(s); })
+      .filter(function (s) { return s.km <= maxKm; })
+      .map(function (s) {
+        var fresh = 1 + 0.1 * (1 - pct(s.stats.views));
+        var prox = 1 + 0.05 * (1 - Math.min(1, s.km / Math.min(maxKm, 1200)));
+        return Object.assign(s, { score: s.match * SEASON_F[s.cat][sea] * fresh * prox });
+      })
+      .sort(function (a, b) { return b.score - a.score; });
+    var n = st.history.filter(function (h) { return !h.calib; }).length;
+    if ((n + 1) % 10 === 0 && list.length > 3) {
+      var bottom = list.slice(Math.ceil(list.length / 2));
+      var pick = bottom[n % bottom.length];
+      list = [pick].concat(list.filter(function (s) { return s.id !== pick.id; }));
+    }
+    return list;
+  }
+  ratingOf(s) {
+    var base = s.rating || { n: 0, sum: 0, tw: 0, lw: 0 };
+    var mine = this.state.ratings[s.id];
+    var n = base.n + (mine ? 1 : 0), sum = base.sum + (mine || 0);
+    var avg = n ? sum / n : 0;
+    return { n: n, sum: sum, tw: base.tw + (mine ? 1 : 0), lw: base.lw, avg: avg, avgLabel: n ? avg.toFixed(1) : '',
+      countLabel: n === 1 ? '1 rating' : n.toLocaleString('en-US') + ' ratings' };
+  }
+  rate(id, stars) {
+    var s = this.find(id); if (!s) return;
+    var ratings = Object.assign({}, this.state.ratings); ratings[id] = stars;
+    var t = this.learn(Object.assign({}, this.state.taste), s, (stars - 3) * 0.15);
+    this.setState({ ratings: ratings, taste: t });
+  }
+  why(s) {
+    var t = this.state.taste;
+    var axes = AXES.filter(function (a) { return t[a] >= 0.6 && s.vibe[a] >= 0.6; }).sort(function (a, b) { return t[b] * s.vibe[b] - t[a] * s.vibe[a]; });
+    if (!axes.length) return 'Different from what you usually pick. Swipe on it and top spot learns either way.';
+    if (axes.length === 1) return 'You keep choosing ' + AXIS_ADJ[axes[0]] + ' spots.';
+    return 'You keep choosing ' + AXIS_ADJ[axes[0]] + ', ' + AXIS_ADJ[axes[1]] + ' spots.';
+  }
+  learn(t, s, rate) {
+    AXES.forEach(function (a) { var v = s.vibe[a] == null ? 0.5 : s.vibe[a]; t[a] = clamp(t[a] + rate * (v - t[a]), 0, 1); });
+    return t;
+  }
+  commit(action, id) {
+    var st = this.state, s = this.find(id);
+    if (!s) return;
+    var before = Object.assign({}, st.taste);
+    var t = this.learn(Object.assign({}, st.taste), s, action === 'like' ? 0.25 : action === 'must' ? 0.5 : -0.15);
+    var swiped = Object.assign({}, st.swiped); swiped[id] = action;
+    var liked = st.liked.filter(function (x) { return x !== id; }), must = st.must.filter(function (x) { return x !== id; });
+    if (action === 'like') liked = [id].concat(liked);
+    if (action === 'must') must = [id].concat(must);
+    var calib = st.screen === 'calib';
+    var next = { taste: t, swiped: swiped, liked: liked, must: must, history: st.history.concat([{ id: id, action: action, before: before, calib: calib }]) };
+    if (calib && CALIB.every(function (c) { return swiped[c]; })) next.screen = 'ready';
+    this.setState(next);
+  }
+  // One swipe at a time: the card flies out (420 ms), the next one settles, and only then
+  // does another swipe register. Taps and drags during that window are ignored.
+  fly(action) {
+    var top = this._top; if (!top || this.busy) return;
+    this.busy = true;
+    var dx = this.state.dx, dy = this.state.dy;
+    var target = action === 'like' ? { dx: 520, dy: dy + 80 } : action === 'nope' ? { dx: -520, dy: dy + 80 } : { dx: dx * 0.5, dy: -900 };
+    this.setState({ dragging: false, flying: action, dx: target.dx, dy: target.dy });
+    var self = this, id = top.id;
+    clearTimeout(this.ft); clearTimeout(this.bt);
+    this.ft = setTimeout(function () {
+      self.commit(action, id);
+      self.setState({ flying: null, dx: 0, dy: 0, snap: true });
+      requestAnimationFrame(function () { requestAnimationFrame(function () { self.setState({ snap: false }); }); });
+      self.bt = setTimeout(function () { self.busy = false; }, 140);
+    }, 420);
+  }
+  undo() {
+    var h = this.state.history.filter(function (x) { return !x.calib; });
+    if (!h.length) return;
+    var last = h[h.length - 1];
+    var swiped = Object.assign({}, this.state.swiped); delete swiped[last.id];
+    this.setState({ taste: last.before, swiped: swiped, history: this.state.history.slice(0, -1),
+      liked: this.state.liked.filter(function (x) { return x !== last.id; }), must: this.state.must.filter(function (x) { return x !== last.id; }) });
+  }
+  startGps() {
+    var self = this, fail = this.props.gps === 'no signal';
+    clearTimeout(this.gt);
+    this.setState({ gps: 'searching' });
+    this.gt = setTimeout(function () { self.setState({ gps: fail ? 'error' : 'locked' }); }, 1400);
+  }
+  stamp(id) {
+    var self = this, s = this.find(id);
+    if (!s) return;
+    clearTimeout(this.vt);
+    this.setState({ verify: { id: id, phase: 'checking' } });
+    this.vt = setTimeout(function () {
+      var st = self.state;
+      var t = self.learn(Object.assign({}, st.taste), s, 0.6);
+      var swiped = Object.assign({}, st.swiped); swiped[id] = swiped[id] || 'must';
+      var beenAt = Object.assign({}, st.beenAt); beenAt[id] = todayLabel();
+      self.setState({ taste: t, swiped: swiped, beenAt: beenAt, been: [id].concat(st.been.filter(function (x) { return x !== id; })), verify: { id: id, phase: 'done' } });
+    }, 1300);
+  }
+
+  renderVals() {
+    var self = this, st = this.state;
+    var theme = this.props.theme === 'light' ? 'light' : 'dark';
+    var inApp = st.screen === 'app';
+    var onDiscover = inApp && st.tab === 'discover';
+    var deckOn = st.screen === 'calib' || onDiscover;
+    var deck = deckOn ? this.deck() : [];
+    var top = deck[0] || null, next = deck[1] || null;
+    this._top = top;
+    var dx = st.dx, dy = st.dy;
+    var prog = Math.min(1, (Math.abs(dx) + Math.abs(dy)) / 160);
+    var vertical = dy < 0 && Math.abs(dy) > Math.abs(dx);
+    var sw = function (a) { return function () { self.fly(a); }; };
+
+    var tasteRows = AXES.map(function (a) { return { label: AXIS_LABEL[a], pct: Math.round(st.taste[a] * 100) }; });
+    var tasteTop = tasteRows.slice().sort(function (a, b) { return b.pct - a.pct; }).slice(0, 4);
+
+    var detailSpot = null;
+    if (st.detailId) {
+      var raw = this.find(st.detailId);
+      if (raw) {
+        var d = this.decorate(raw, '-d');
+        var rt = this.ratingOf(d);
+        detailSpot = Object.assign(d, { matchPct: Math.round(d.match * 100), why: this.why(d), season: SEASON_NOTE[d.cat],
+          rt: rt, hasRating: rt.n > 0, noRating: rt.n === 0,
+          explorerName: d.mine ? 'you' : d.explorer.handle, explorerWhen: d.mine ? 'you added it today' : 'added ' + d.explorer.when,
+          maps: 'https://www.google.com/maps/search/?api=1&query=' + d.lat + ',' + d.lng });
+      }
+    }
+    var inMust = detailSpot && st.must.indexOf(detailSpot.id) >= 0, inLiked = detailSpot && st.liked.indexOf(detailSpot.id) >= 0, inBeen = detailSpot && st.been.indexOf(detailSpot.id) >= 0;
+    var verifyHere = st.verify && detailSpot && st.verify.id === detailSpot.id ? st.verify.phase : null;
+    var detailAct = function (a) { return function () {
+      if (!detailSpot) return;
+      if (top && top.id === detailSpot.id && onDiscover) { self.setState({ detailId: null }); setTimeout(function () { self.fly(a); }, 60); }
+      else self.commit(a, detailSpot.id);
+    }; };
+
+    var allDecor = this.allSpots().filter(function (s) { return !s.mine; }).map(function (s) { return self.decorate(s); });
+    var maxKm = DIST.filter(function (x) { return x.id === st.dist; })[0].km;
+    var inRange = allDecor.filter(function (s) { return s.km <= maxKm; });
+    // Leaderboards come from on-site star ratings. Bayesian average (C = 20 ratings at the
+    // overall mean) so a spot with one 5-star rating cannot outrank one with 900 ratings at 4.8.
+    var rated = inRange.map(function (s) { return Object.assign(s, { rt: self.ratingOf(s) }); }).filter(function (s) { return s.rt.n > 0; });
+    var mean = rated.reduce(function (a, s) { return a + s.rt.sum; }, 0) / Math.max(1, rated.reduce(function (a, s) { return a + s.rt.n; }, 0));
+    var bayes = function (s) { return (s.rt.sum + 20 * mean) / (s.rt.n + 20); };
+    var counts = rated.map(function (s) { return s.rt.n; }).sort(function (a, b) { return a - b; });
+    var cut = counts[Math.floor(counts.length * 0.3)] || 0;
+    var boardList;
+    if (st.board === 'top') boardList = rated.slice().sort(function (a, b) { return bayes(b) - bayes(a); }).map(function (s) { return { spot: s, stat: s.rt.avgLabel, sub: s.rt.countLabel }; });
+    else if (st.board === 'gems') boardList = rated.filter(function (s) { return s.rt.n <= cut; }).sort(function (a, b) { return bayes(b) - bayes(a); }).map(function (s) { return { spot: s, stat: s.rt.avgLabel, sub: s.rt.countLabel }; });
+    else boardList = rated.filter(function (s) { return s.rt.tw >= 2; }).sort(function (a, b) { return (b.rt.tw + 1) / (b.rt.lw + 1) - (a.rt.tw + 1) / (a.rt.lw + 1); }).map(function (s) { return { spot: s, stat: s.rt.avgLabel, sub: '+' + s.rt.tw + ' this week' }; });
+    var board = boardList.slice(0, 10).map(function (r, i) { return Object.assign(r, { rank: i + 1, uid: r.spot.id + '-b', open: function () { self.setState({ detailId: r.spot.id, verify: null }); } }); });
+    var underline = function (opts, cur, key) { return opts.map(function (o) { var sel = o.id === cur; var patch = {}; patch[key] = o.id;
+      return { label: o.label, sel: sel ? 'true' : 'false', fg: sel ? 'var(--ink)' : 'var(--ink-muted)', line: sel ? 'var(--accent)' : 'rgba(0,0,0,0)', pick: function () { self.setState(patch); } }; }); };
+
+    var savedIds = st.savedTab === 'must' ? st.must : st.savedTab === 'liked' ? st.liked : st.been;
+    var savedList = savedIds.map(function (id) { var s = self.find(id); return s ? self.decorate(s, '-s') : null; }).filter(Boolean)
+      .map(function (s) { return { spot: s, uid: s.uid, stamped: st.been.indexOf(s.id) >= 0, open: function () { self.setState({ detailId: s.id, verify: null }); } }; });
+    var EMPTY = {
+      must: ['nothing on your must-visit list', 'Swipe a spot up, or tap the yellow star, and it lands here.'],
+      liked: ['nothing liked yet', 'Swipe right on a spot, or tap the blue heart, and it lands here.'],
+      been: ['no stamps yet', 'Open a must-visit spot when you are standing at it and tap "i\'m here". It gets stamped into your passport.']
+    };
+
+    var draftMax = DIST.filter(function (x) { return x.id === st.draftDist; })[0].km;
+    var draftN = allDecor.filter(function (s) { return !st.swiped[s.id] && s.km <= draftMax && st.draftCats.indexOf(s.cat) >= 0; }).length;
+
+    var up = st.up;
+    var fix = FIXES[st.uploads.length % FIXES.length];
+    var view = VIEWS[st.uploads.length % VIEWS.length];
+    var setUp = function (patch) { self.setState({ up: Object.assign({}, st.up, patch) }); };
+    var cameraOn = inApp && st.tab === 'upload' && up.step === 'camera' && !st.published;
+
+    var TABS = [ { id: 'discover', label: 'discover', f: PATH.compassF, b: PATH.compassB }, { id: 'top', label: 'top', f: PATH.trophyF, b: PATH.trophyB },
+      { id: 'upload', label: 'add a spot', f: PATH.cameraF, b: PATH.cameraF }, { id: 'saved', label: 'saved', f: PATH.bookmarkF, b: PATH.bookmarkB }, { id: 'profile', label: 'you', f: PATH.userF, b: PATH.userB } ];
+    var distLabel = DIST.filter(function (x) { return x.id === st.dist; })[0].label;
+    var filterSummary = distLabel + (st.cats.length < 4 ? ' · ' + st.cats.length + ' kinds' : '');
+
+    var pinIds = [];
+    st.been.concat(st.must, st.liked).forEach(function (id) { if (pinIds.indexOf(id) < 0) pinIds.push(id); });
+    var pins = pinIds.map(function (id) {
+      var s = self.find(id); if (!s) return null;
+      var p = project(s.lat, s.lng), been = st.been.indexOf(id) >= 0, must = st.must.indexOf(id) >= 0, sel = st.mapSel === id;
+      var size = sel ? 26 : 18;
+      return { x: p[0].toFixed(1), y: p[1].toFixed(1), size: size, margin: (-size / 2) + 'px 0 0 ' + (-size / 2) + 'px', z: sel ? 3 : been ? 2 : 1,
+        bg: been ? 'var(--ink)' : must ? 'var(--golden)' : 'var(--accent)', ring: been ? 'var(--golden)' : sel ? 'var(--ink)' : 'var(--bg)',
+        aria: s.latin + (been ? ', been' : must ? ', must-visit' : ', liked'),
+        pick: function () { self.setState({ mapSel: id }); } };
+    }).filter(Boolean);
+    var mapSelRaw = st.mapSel && pinIds.indexOf(st.mapSel) >= 0 ? this.find(st.mapSel) : null;
+    var mapSel = mapSelRaw ? this.decorate(mapSelRaw, '-m') : null;
+    var calibDone = CALIB.filter(function (id) { return st.swiped[id]; }).length;
+    var lastUp = st.uploads[st.uploads.length - 1];
+
+    return {
+      theme: theme, yes: true, no: false,
+      logoSize: 26, logoSmall: 22, logoSplash: 40, w390: 390, h844: 844, h772: 772, h380: 380, h320: 320, w72: 72, w64: 64, w80: 80, w350: 350, h300: 300, w170: 170, h220: 220,
+      deckH: inApp ? 772 : 844,
+      is: { splash: st.screen === 'splash', welcome: st.screen === 'welcome', calib: st.screen === 'calib', ready: st.screen === 'ready', app: inApp, deck: deckOn, discover: onDiscover,
+        camera: cameraOn, page: inApp && !onDiscover && !cameraOn,
+        tabTop: inApp && st.tab === 'top', addDetails: inApp && st.tab === 'upload' && up.step === 'details' && !st.published, addDone: inApp && st.tab === 'upload' && st.published,
+        tabSaved: inApp && st.tab === 'saved', tabProfile: inApp && st.tab === 'profile' },
+      heroSpot: BY_ID.sounio,
+      goCalib: function () { self.setState({ screen: 'calib' }); },
+      goApp: function () { self.setState({ screen: 'app', tab: 'discover' }); },
+      calibSegs: CALIB.map(function (c, i) { return { bg: i < calibDone ? '#ffffff' : 'rgba(255,255,255,0.3)' }; }),
+      calibLabel: Math.min(calibDone + 1, 10) + ' / 10',
+      calibHint: calibDone === 0 ? 'drag right, left or up' : 'keep going, it is learning',
+      tasteTop: tasteTop, tasteAll: tasteRows,
+      top: top, next: next, hasTop: !!top, hasNext: !!next, deckEmpty: deckOn && !top, showRail: !!top,
+      topTransform: 'translate(' + dx + 'px, ' + dy + 'px) rotate(' + (dx / 16).toFixed(2) + 'deg)',
+      nextTransform: 'scale(' + (0.92 + 0.08 * prog).toFixed(3) + ')',
+      cardTransition: st.dragging || st.snap ? 'none' : st.flying ? 'transform 420ms cubic-bezier(0.4, 0, 0.6, 1), opacity 420ms ease-in' : 'transform 360ms cubic-bezier(0.34, 1.56, 0.64, 1)',
+      topOpacity: st.flying ? 0 : 1,
+      nextDim: (0.45 * (1 - prog)).toFixed(2),
+      cardRadius: st.dragging || st.flying ? 'var(--radius-card)' : '0px',
+      cardShadow: st.dragging || st.flying ? 'var(--shadow-card)' : 'none',
+      likeOp: clamp(dx / 110, 0, 1).toFixed(2), nopeOp: clamp(-dx / 110, 0, 1).toFixed(2), mustOp: vertical ? clamp(-dy / 110, 0, 1).toFixed(2) : 0,
+      onDown: function (e) { if (self.busy || st.flying) return; self.start = { x: e.clientX, y: e.clientY }; try { e.currentTarget.setPointerCapture(e.pointerId); } catch (err) {} self.setState({ dragging: true, dx: 0, dy: 0 }); },
+      onMove: function (e) { if (!self.start || !self.state.dragging) return; self.setState({ dx: e.clientX - self.start.x, dy: e.clientY - self.start.y }); },
+      onUp: function () {
+        if (!self.start) return; self.start = null;
+        var x = self.state.dx, y = self.state.dy;
+        if (Math.abs(x) + Math.abs(y) < 6) { self.setState({ dragging: false, dx: 0, dy: 0, detailId: st.screen === 'app' && top ? top.id : null, verify: null }); return; }
+        if (x > 110) self.fly('like'); else if (x < -110) self.fly('nope'); else if (y < -110 && Math.abs(x) < 130) self.fly('must');
+        else self.setState({ dragging: false, dx: 0, dy: 0 });
+      },
+      onLike: sw('like'), onNope: sw('nope'), onMust: sw('must'),
+      onUndo: function () { self.undo(); }, undoDisabled: !st.history.some(function (h) { return !h.calib; }),
+      filterSummary: filterSummary, filterAria: 'Filters: ' + filterSummary, city: st.city,
+      openFilters: function () { self.setState({ filtersOpen: true, draftDist: st.dist, draftCats: st.cats.slice() }); },
+      closeFilters: function () { self.setState({ filtersOpen: false }); },
+      filtersOpen: st.filtersOpen,
+      distChips: DIST.map(function (d) { return { label: d.label, sel: st.draftDist === d.id, pick: function () { self.setState({ draftDist: d.id }); } }; }),
+      catChips: ['view','beach','nature','city'].map(function (c) { var on = st.draftCats.indexOf(c) >= 0; return { label: CAT_LABEL[c], sel: on,
+        pick: function () { var cur = self.state.draftCats; if (on && cur.length === 1) return; self.setState({ draftCats: on ? cur.filter(function (x) { return x !== c; }) : cur.concat([c]) }); } }; }),
+      draftCount: draftN === 0 ? 'No spots left with these filters. Widen the distance.' : draftN + (draftN === 1 ? ' spot' : ' spots') + ' left to swipe with these filters.',
+      resetFilters: function () { self.setState({ draftDist: 'all', draftCats: ['view','beach','nature','city'] }); },
+      applyFilters: function () { self.setState({ dist: st.draftDist, cats: st.draftCats.slice(), filtersOpen: false }); },
+      tabs: TABS.map(function (t) { var cur = st.tab === t.id; return { label: t.label, current: cur ? 'page' : 'false', fg: cur ? 'var(--ink)' : 'var(--ink-muted)', d: cur ? t.f : t.b,
+        isAdd: t.id === 'upload', notAdd: t.id !== 'upload', addBg: cur ? 'var(--accent)' : 'var(--primary)', addFg: cur ? 'var(--on-accent)' : 'var(--on-primary)',
+        pick: function () {
+          self.setState({ tab: t.id, detailId: null, verify: null });
+          if (t.id === 'saved' && self.state.savedGuide === 'unseen') self.setState({ savedGuide: 'show' });
+          if (t.id === 'upload' && self.state.up.step === 'camera' && !self.state.published) self.startGps();
+        } }; }),
+      boardTabs: underline([ { id: 'top', label: 'top rated' }, { id: 'gems', label: 'hidden gems' }, { id: 'rising', label: 'rising' } ], st.board, 'board'),
+      boardHint: st.board === 'top' ? 'Average stars from people who rated the spot while standing at it. A spot needs plenty of ratings to reach the top, so one 5-star review is not enough.' : st.board === 'gems' ? 'Rated highly by the few people who have been there.' : 'Getting more on-site ratings this week than last week.',
+      board: board,
+      savedTabs: underline([ { id: 'must', label: 'must-visit ' + st.must.length }, { id: 'liked', label: 'liked ' + st.liked.length }, { id: 'been', label: 'been ' + st.been.length } ], st.savedTab, 'savedTab'),
+      savedList: savedList, savedEmpty: savedList.length === 0,
+      savedEmptyTitle: EMPTY[st.savedTab][0], savedEmptyText: EMPTY[st.savedTab][1],
+      stats: { swipes: st.history.length, stamps: st.been.length },
+      noStamps: st.been.length === 0,
+      stampList: st.been.map(function (id, i) { var s = self.find(id); if (!s) return null;
+        var h = 0; for (var k = 0; k < id.length; k++) h = (h * 31 + id.charCodeAt(k)) % 997;
+        var date = st.beenAt[id] || 'today';
+        return { spot: s, uid: s.id + '-p', rot: (h % 15) - 7, date: date + ' · ' + s.unit, aria: s.latin + ', stamped ' + date,
+          open: function () { self.setState({ detailId: s.id, verify: null }); } }; }).filter(Boolean),
+      emptySlots: (function () { var n = st.been.length, total = Math.max(3, Math.ceil((n + 1) / 3) * 3); var out = [];
+        for (var i = n; i < total; i++) out.push({ label: i === 0 ? 'your first stamp' : i === n ? 'next stamp' : '' }); return out; })(),
+      stampWord: st.been.length === 1 ? 'stamp' : 'stamps',
+      units: (function () { var u = []; st.been.forEach(function (id) { var s = self.find(id); if (s && u.indexOf(s.unit) < 0) u.push(s.unit); });
+        return { count: u.length, pct: Math.round(u.length / 74 * 100) }; })(),
+      w84: 84,
+      showSavedGuide: inApp && st.tab === 'saved' && st.savedGuide === 'show' && !st.detailId,
+      guideDone: function () { self.setState({ savedGuide: 'done' }); },
+      guideTry: function () { self.setState({ savedGuide: 'done', savedView: 'map' }); },
+      cities: Object.keys(CITIES).map(function (c) { return { label: c, sel: st.city === c, pick: function () { self.setState({ city: c }); } }; }),
+      hasUploads: st.uploads.length > 0, myUploads: st.uploads.map(function (u) { return Object.assign({}, u, { uid: u.id + '-u' }); }),
+      resetAll: function () { clearTimeout(self.ft); clearTimeout(self.gt); clearTimeout(self.vt); self.busy = false; self.setState(initialState('welcome')); self.startSplash(); },
+      gps: { searching: st.gps === 'searching' || st.gps === 'idle', locked: st.gps === 'locked', error: st.gps === 'error' },
+      fix: { place: fix.place, unit: fix.unit, coords: coord(fix.lat, 'N', 'S') + ', ' + coord(fix.lng, 'E', 'W') },
+      viewfinder: view,
+      retryGps: function () { self.startGps(); },
+      cameraHint: st.gps === 'locked' ? 'point at the exact spot' : st.gps === 'error' ? 'no location, no photo' : 'hold on, locating you',
+      cannotShoot: st.gps !== 'locked', shutterOp: st.gps === 'locked' ? 1 : 0.35,
+      flash: st.flash,
+      shoot: function () {
+        if (self.state.gps !== 'locked') return;
+        var now = new Date(); var hh = String(now.getHours()).padStart(2, '0'), mm = String(now.getMinutes()).padStart(2, '0');
+        self.setState({ flash: true });
+        setTimeout(function () { self.setState({ flash: false, up: Object.assign({}, self.state.up, { step: 'details', shotAt: hh + ':' + mm }) }); }, 380);
+      },
+      retake: function () { setUp({ step: 'camera' }); self.startGps(); },
+      up: up,
+      onName: function (e) { setUp({ name: e.target.value }); },
+      upCats: ['beach','view','nature','city'].map(function (c) { return { label: CAT_LABEL[c], sel: up.cat === c, pick: function () { setUp({ cat: c }); } }; }),
+      upVibes: AXES.map(function (a) { var on = up.vibes.indexOf(a) >= 0; return { label: AXIS_LABEL[a], sel: on,
+        pick: function () { var v = self.state.up.vibes; if (!on && v.length >= 3) return; setUp({ vibes: on ? v.filter(function (x) { return x !== a; }) : v.concat([a]) }); } }; }),
+      cannotPublish: !(up.name.trim().length > 2 && up.vibes.length > 0),
+      publishHint: up.name.trim().length <= 2 ? 'Name the spot to publish it.' : up.vibes.length === 0 ? 'Pick at least one vibe to publish it.' : 'Ready to publish.',
+      publish: function () {
+        var vibe = {}; AXES.forEach(function (a) { vibe[a] = up.vibes.indexOf(a) >= 0 ? 0.9 : 0.2; });
+        var s = { id: 'u' + (st.uploads.length + 1), name: up.name.trim(), latin: fix.place, unit: fix.unit, lat: fix.lat, lng: fix.lng, cat: up.cat, time: view.time,
+          ruin: view.ruin, water: view.water, vibe: vibe, stats: { views: 1, likes: 0, musts: 0, nopes: 0, tw: 0, lw: 0 }, mine: true, desc: 'Added by you, on site.' };
+        var beenAt = Object.assign({}, st.beenAt); beenAt[s.id] = todayLabel();
+        self.setState({ uploads: st.uploads.concat([s]), been: [s.id].concat(st.been), beenAt: beenAt, published: true });
+      },
+      lastUpload: lastUp || null,
+      publishedText: lastUp ? lastUp.name + ' is on the map in ' + lastUp.unit + ', and you are its first explorer. People whose taste matches its vibes see it first.' : '',
+      newUpload: function () { self.setState({ published: false, up: { step: 'camera', name: '', cat: 'beach', vibes: [], shotAt: '' } }); self.startGps(); },
+      hasDetail: !!detailSpot, detail: detailSpot,
+      closeDetail: function () { self.setState({ detailId: null, verify: null }); },
+      detailLike: detailAct('like'), detailMust: detailAct('must'),
+      detailState: !!(inMust || inLiked || inBeen) && !verifyHere,
+      detailStateLabel: inBeen ? 'You have been here. It is in your passport.' : inMust ? 'On your must-visit list.' : 'In your liked list.',
+      canStamp: !!(inMust || inLiked) && !inBeen && !verifyHere,
+      stampHere: function () { if (detailSpot) self.stamp(detailSpot.id); },
+      verify: { checking: verifyHere === 'checking', done: verifyHere === 'done' },
+      canRate: !!(detailSpot && inBeen && !st.ratings[detailSpot.id] && verifyHere !== 'checking'),
+      stars: [1, 2, 3, 4, 5].map(function (n) { var on = n <= (st.hoverStar || 0); return { label: 'Rate ' + n + (n === 1 ? ' star' : ' stars'), d: on ? STAR_FILL : STAR_LINE,
+        hover: function () { self.setState({ hoverStar: n }); }, pick: function () { if (detailSpot) { self.rate(detailSpot.id, n); self.setState({ hoverStar: 0 }); } } }; }),
+      clearHover: function () { self.setState({ hoverStar: 0 }); },
+      hoverLabel: ['', 'not worth it', 'okay', 'good', 'great', 'unmissable'][st.hoverStar || 0],
+      hasMyRating: !!(detailSpot && st.ratings[detailSpot.id]),
+      myStars: [1, 2, 3, 4, 5].map(function (n) { return { op: detailSpot && n <= (st.ratings[detailSpot.id] || 0) ? 1 : 0.25 }; }),
+      myRatingLabel: detailSpot && st.ratings[detailSpot.id] ? 'you rated it ' + st.ratings[detailSpot.id] + (st.ratings[detailSpot.id] === 1 ? ' star' : ' stars') + ' on site' : '',
+      savedIsMap: st.savedView === 'map', savedIsList: st.savedView !== 'map',
+      viewList: { sel: st.savedView !== 'map' ? 'true' : 'false', bg: st.savedView !== 'map' ? 'var(--surface)' : 'rgba(0,0,0,0)', fg: st.savedView !== 'map' ? 'var(--ink)' : 'var(--ink-muted)', pick: function () { self.setState({ savedView: 'list' }); } },
+      viewMap: { sel: st.savedView === 'map' ? 'true' : 'false', bg: st.savedView === 'map' ? 'var(--surface)' : 'rgba(0,0,0,0)', fg: st.savedView === 'map' ? 'var(--ink)' : 'var(--ink-muted)', pick: function () { self.setState({ savedView: 'map' }); } },
+      homePin: (function () { var p = project(CITIES[st.city][0], CITIES[st.city][1]); return { x: p[0].toFixed(1), y: p[1].toFixed(1) }; })(),
+      pins: pins,
+      mapEmpty: pins.length === 0, hasMapSel: !!mapSel, mapHint: pins.length > 0 && !mapSel, mapSel: mapSel,
+      mapSelOpen: function () { if (mapSel) self.setState({ detailId: mapSel.id, verify: null }); },
+      explorerCount: st.uploads.length
+    };
+  }
+}
+</script>
+</body>
+</html>
