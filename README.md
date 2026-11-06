@@ -13,6 +13,13 @@ University assignment (AUEB): an interactive mockup with a recommender system. I
   <img src="docs/screenshots/you.png" alt="You: the spot passport with stamps and regional units, and the taste bars" width="200">
 </p>
 
+## Authors
+
+- @sotirisI
+- @GeorgosT
+- @BasilisB
+- @DimitrisG
+
 ## How it works
 
 - **Swipe right** to like a spot, **left** for nope, **up** for must-visit. The buttons on the right do the same, and undo takes back the last swipe.
