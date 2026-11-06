@@ -1,0 +1,13 @@
+# Netlify: build the Vite app and publish the built files, not the source.
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+# Every route (/top, /saved, /you, ...) is the same single-page app.
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
